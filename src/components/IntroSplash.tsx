@@ -25,7 +25,7 @@ export function IntroSplash() {
           <text className="intro-splash__prompt" x="112" y="85" dominantBaseline="central">
             &gt;_
           </text>
-          <image className="intro-splash__logo" href="/logo.webp" x="148" y="67" width="36" height="36" />
+          <image className="intro-splash__logo" href={`${import.meta.env.BASE_URL}logo.webp`} x="148" y="67" width="36" height="36" />
         </g>
       </svg>
     </div>
