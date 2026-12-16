@@ -1,0 +1,70 @@
+import { useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useCv, useUi } from '../hooks/useCv'
+import { useReveal } from '../hooks/useReveal'
+import { SectionHead } from './SectionHead'
+import { SkillsModal } from './SkillsModal'
+
+export function Skills() {
+  const { skills } = useCv()
+  const ui = useUi()
+  const categories = Object.entries(skills)
+  const [open, setOpen] = useState<string | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+
+  function openFolder(category: string, event: MouseEvent<HTMLButtonElement>) {
+    triggerRef.current = event.currentTarget
+    setOpen(category)
+  }
+
+  function closeModal() {
+    setOpen(null)
+    triggerRef.current?.focus()
+  }
+
+  return (
+    <section className="section section--band" aria-labelledby="skills-head">
+      <div className="container">
+        <SectionHead id="skills-head" icon="icon-stack">
+          {ui.headingSkills}
+        </SectionHead>
+        <ul className="skills-folders">
+          {categories.map(([category, items], i) => (
+            <SkillFolder
+              key={category}
+              category={category}
+              count={items.length}
+              index={i}
+              onOpen={(event) => openFolder(category, event)}
+            />
+          ))}
+        </ul>
+      </div>
+      {open && <SkillsModal category={open} items={skills[open]} onClose={closeModal} />}
+    </section>
+  )
+}
+
+function SkillFolder({
+  category,
+  count,
+  index,
+  onOpen,
+}: {
+  category: string
+  count: number
+  index: number
+  onOpen: (event: MouseEvent<HTMLButtonElement>) => void
+}) {
+  const { ref, inView } = useReveal<HTMLLIElement>()
+  return (
+    <li ref={ref} className={`reveal${inView ? ' in-view' : ''}`} style={{ '--i': index } as CSSProperties}>
+      <button type="button" className="folder" onClick={onOpen} aria-haspopup="dialog">
+        <svg className="icon folder__icon" width="36" height="36" aria-hidden="true">
+          <use href="/icons.svg#icon-folder" />
+        </svg>
+        <span className="folder__label">{category}</span>
+        <span className="folder__count">[{count}]</span>
+      </button>
+    </li>
+  )
+}
