@@ -26,7 +26,7 @@ export function Hero() {
             <a className="key" href={profile.github} target="_blank" rel="noreferrer">
               GitHub
               <svg className="icon" width="18" height="18" aria-hidden="true">
-                <use href="/icons.svg#icon-arrow" />
+                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-arrow`} />
               </svg>
             </a>
           </div>

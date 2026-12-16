@@ -8,7 +8,7 @@ export function SectionHead({ id, icon, children }: { id: string; icon: string; 
       <span className="section-head__rule" aria-hidden="true" />
       <h2 id={id}>
         <svg className="icon" width="32" height="32" aria-hidden="true">
-          <use href={`/icons.svg#${icon}`} />
+          <use href={`${import.meta.env.BASE_URL}icons.svg#${icon}`} />
         </svg>
         <span>{children}</span>
       </h2>

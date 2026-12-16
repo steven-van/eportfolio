@@ -10,7 +10,7 @@ export function Footer() {
           <li>
             <a href={`mailto:${profile.email}`}>
               <svg className="icon" width="24" height="24" aria-hidden="true">
-                <use href="/icons.svg#icon-mail" />
+                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-mail`} />
               </svg>
               {profile.email}
             </a>
@@ -18,7 +18,7 @@ export function Footer() {
           <li>
             <a href={`tel:${profile.phoneHref}`}>
               <svg className="icon" width="24" height="24" aria-hidden="true">
-                <use href="/icons.svg#icon-phone" />
+                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-phone`} />
               </svg>
               <span className="num">{profile.phone}</span>
             </a>
@@ -26,7 +26,7 @@ export function Footer() {
           <li>
             <a href={profile.linkedin} target="_blank" rel="noreferrer">
               <svg className="icon" width="24" height="24" aria-hidden="true">
-                <use href="/icons.svg#icon-linkedin" />
+                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-linkedin`} />
               </svg>
               LinkedIn
             </a>
@@ -34,7 +34,7 @@ export function Footer() {
           <li>
             <a href={profile.github} target="_blank" rel="noreferrer">
               <svg className="icon" width="24" height="24" aria-hidden="true">
-                <use href="/icons.svg#icon-github" />
+                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-github`} />
               </svg>
               GitHub
             </a>

@@ -10,9 +10,9 @@ export function Nav() {
       <div className="container nav__row">
         <a href="#top" className="nav__mark" aria-label={`${profile.name}, ${ui.navHome}`}>
           <svg className="icon" width="24" height="24" aria-hidden="true">
-            <use href="/icons.svg#icon-prompt" />
+            <use href={`${import.meta.env.BASE_URL}icons.svg#icon-prompt`} />
           </svg>
-          <img src="/logo.webp" alt="" className="nav__logo" width="48" height="48" />
+          <img src={`${import.meta.env.BASE_URL}logo.webp`} alt="" className="nav__logo" width="48" height="48" />
         </a>
         <div className="nav__actions">
           <LangToggle />
