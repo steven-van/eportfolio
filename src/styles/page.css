@@ -41,17 +41,6 @@ h3 { font-weight: 500; }
 
 .icon { flex-shrink: 0; }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  font: 500 var(--text-sm) var(--font-body);
-  padding: var(--space-3xs) var(--space-sm);
-  border-radius: 0;
-  border: var(--rule-hair) solid var(--color-rule-2);
-  color: var(--color-muted);
-}
-.chip--status { color: var(--color-accent); border-color: var(--color-accent-wash); background: var(--color-accent-wash); }
-
 .stack { display: flex; flex-wrap: wrap; gap: var(--space-xs); list-style: none; margin: 0; padding: 0; }
 .stack li {
   font: 500 var(--text-sm) var(--font-outlier);
@@ -74,13 +63,16 @@ a:hover { text-decoration-color: var(--color-accent); }
 .nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: color-mix(in oklab, var(--color-paper) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: var(--rule-hair) solid var(--color-rule); }
 @media (prefers-reduced-transparency: reduce) { .nav { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 .nav__row { display: flex; align-items: center; justify-content: space-between; min-height: var(--nav-height); }
-.nav__mark { display: inline-flex; align-items: center; gap: var(--space-2xs); text-decoration: none; }
-.nav__mark .icon { color: var(--color-accent); }
-.nav__logo { display: block; width: 48px; height: 48px; }
+.nav__mark { text-decoration: none; }
 .nav__actions { display: flex; align-items: center; gap: var(--space-md); }
 
+/* -- logo mark (">_" prompt icon + SV wordmark) -- */
+.logo-mark { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.logo-mark .icon { color: var(--color-accent); }
+.logo-mark img { display: block; }
+
 .lang-toggle { display: flex; border: var(--rule-hair) solid var(--color-rule-2); }
-.lang-toggle__option { font: 500 var(--text-xs) var(--font-display); color: var(--color-muted); background: none; border: none; padding: var(--space-3xs) var(--space-xs); cursor: pointer; transition: color var(--dur-micro) linear, background-color var(--dur-micro) linear; }
+.lang-toggle__option { font: 500 var(--text-xs) var(--font-display); color: var(--color-muted); background: none; border: none; padding: var(--space-3xs) var(--space-xs); cursor: pointer; transition: color var(--dur-micro) steps(1), background-color var(--dur-micro) steps(1); }
 .lang-toggle__option + .lang-toggle__option { border-left: var(--rule-hair) solid var(--color-rule-2); }
 .lang-toggle__option.is-active { color: var(--color-accent-ink); background: var(--color-accent); }
 @media (hover: hover) and (pointer: fine) {
@@ -94,33 +86,130 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero > .container { position: relative; z-index: 1; }
 .hero__grid { display: flex; flex-direction: column; gap: var(--space-2xl); }
 .hero__head { max-width: 56ch; }
-.hero__head .prompt { opacity: 0; animation: rise var(--dur-long) var(--ease-out) 80ms both; }
+/* The Hero entrance plays underneath the intro splash on first load (see IntroSplash.tsx);
+   --hero-reveal-sync delays every step here so it starts once the splash has actually
+   finished revealing the page, instead of having already played out while hidden. */
+:root { --hero-reveal-sync: 1750ms; }
+.hero__head .prompt { opacity: 0; animation: rise var(--dur-long) var(--ease-out) calc(var(--hero-reveal-sync) + 80ms) both; }
 .hero__head h1 { font-size: var(--text-display-s); margin-bottom: var(--space-md); }
-.hero__actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); flex-wrap: wrap; opacity: 0; animation: rise var(--dur-long) var(--ease-out) 2500ms both; }
+.hero__actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); flex-wrap: wrap; opacity: 0; animation: rise var(--dur-long) var(--ease-out) calc(var(--hero-reveal-sync) + 2500ms) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-out { to { opacity: 0; } }
 
 /* typing: a short word typed in place of the word (clip-path, never width/height) */
 .type { display: inline-block; clip-path: inset(0 100% 0 0); }
-.type--whoami { animation: type-in 420ms steps(6, end) 300ms both; }
+.type--whoami { animation: type-in 420ms steps(6, end) calc(var(--hero-reveal-sync) + 300ms) both; }
 @keyframes type-in { to { clip-path: inset(0 0 0 0); } }
 
-.type-wipe { clip-path: inset(0 0 100% 0); animation: type-wipe-in 700ms steps(4, end) 550ms both; }
-.type-wipe--lead { animation-duration: 650ms; animation-timing-function: steps(3, end); animation-delay: 1250ms; }
-.type-wipe--comment { animation-duration: 450ms; animation-timing-function: steps(2, end); animation-delay: 1950ms; }
+.type-wipe { clip-path: inset(0 0 100% 0); animation: type-wipe-in 700ms steps(4, end) calc(var(--hero-reveal-sync) + 550ms) both; }
+.type-wipe--lead { animation-duration: 650ms; animation-timing-function: steps(3, end); animation-delay: calc(var(--hero-reveal-sync) + 1250ms); }
+.type-wipe--comment { animation-duration: 450ms; animation-timing-function: steps(2, end); animation-delay: calc(var(--hero-reveal-sync) + 1950ms); }
 @keyframes type-wipe-in { to { clip-path: inset(0 0 0% 0); } }
 
-.caret { display: inline-block; width: 0.5em; height: 0.9em; background: var(--color-accent); vertical-align: -0.08em; margin-left: var(--space-3xs); opacity: 0; animation: blink 1s steps(1) 1250ms infinite; }
+.caret { display: inline-block; width: 0.5em; height: 0.9em; background: var(--color-accent); vertical-align: -0.08em; margin-left: var(--space-3xs); opacity: 0; animation: blink 1s steps(1) calc(var(--hero-reveal-sync) + 1250ms) infinite; }
 @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-/* the session well: the current role typed out like `cat role.txt` */
-.well { margin: 0; padding: var(--space-xl); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); position: relative; display: flex; flex-direction: column; gap: var(--space-lg); }
-.well__caption { display: flex; align-items: center; justify-content: space-between; font: 400 var(--text-sm) var(--font-body); color: var(--color-muted); border-bottom: var(--rule-hair) solid var(--color-rule-2); padding-bottom: var(--space-md); }
-.well__caption::before { content: "$ cat "; }
-.well__cells { display: grid; gap: 0; margin: 0; }
-.well__cell { display: grid; grid-template-columns: 9ch 1fr; gap: var(--space-md); align-items: baseline; padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule-2); }
-.well__cell:last-child { border-bottom: none; }
-.well__cell dt { font: 400 var(--text-sm) var(--font-outlier); color: var(--color-muted); }
-.well__cell dd { margin: 0; font: 500 var(--text-md) var(--font-body); color: var(--color-ink); }
+/* -- hero laptop spin -- */
+.hero-laptop {
+  margin: 0; display: flex; align-items: center; justify-content: center; min-height: 420px;
+  perspective: 1400px;
+  filter: var(--glow-accent);
+}
+.hero-laptop__rig {
+  --laptop-w: clamp(260px, 34vw, 380px);
+  --px: calc(var(--laptop-w) / 16);
+  --base-depth: calc(var(--px) * 8);
+  --base-thick: calc(var(--px) * 1.1);
+  --screen-h: calc(var(--px) * 12);
+  --screen-thick: calc(var(--px) * 0.5);
+  --screen-tilt: 12deg;
+  position: relative;
+  width: var(--laptop-w);
+  height: calc(var(--base-depth) + var(--screen-h));
+  transform-style: preserve-3d;
+  transform: translateY(3%) rotateX(-20deg);
+}
+.hero-laptop__stage { position: absolute; inset: 0; transform-style: preserve-3d; animation: hero-laptop-spin 7s linear infinite; }
+.hero-laptop__base { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; width: var(--laptop-w); height: var(--base-thick); margin: calc(var(--base-thick) / -2) 0 0 calc(var(--laptop-w) / -2); }
+/* Pivots the screen around the hinge line (top-back edge of the base) before tilting it open. */
+.hero-laptop__screen-pivot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  transform: translate3d(0, calc(-1 * var(--base-thick) / 2), calc(-1 * var(--base-depth) / 2)) rotateX(var(--screen-tilt));
+}
+.hero-laptop__screen {
+  position: absolute;
+  top: calc(-1 * var(--screen-h));
+  left: calc(var(--laptop-w) / -2);
+  width: var(--laptop-w);
+  height: var(--screen-h);
+  transform-style: preserve-3d;
+}
+.hero-laptop__face { position: absolute; top: 0; left: 0; backface-visibility: hidden; background: var(--color-accent); }
+.hero-laptop__face--base-front, .hero-laptop__face--base-back { width: var(--laptop-w); height: var(--base-thick); }
+.hero-laptop__face--base-front { transform: translateZ(calc(var(--base-depth) / 2)); }
+.hero-laptop__face--base-back { transform: rotateY(180deg) translateZ(calc(var(--base-depth) / 2)); }
+.hero-laptop__face--base-right, .hero-laptop__face--base-left {
+  width: var(--base-depth); height: var(--base-thick);
+  left: calc((var(--laptop-w) - var(--base-depth)) / 2);
+}
+.hero-laptop__face--base-right { transform: rotateY(90deg) translateZ(calc(var(--laptop-w) / 2)); }
+.hero-laptop__face--base-left { transform: rotateY(-90deg) translateZ(calc(var(--laptop-w) / 2)); }
+.hero-laptop__face--base-top {
+  width: var(--laptop-w); height: var(--base-depth);
+  top: calc((var(--base-thick) - var(--base-depth)) / 2);
+  transform: rotateX(90deg) translateZ(calc(var(--base-thick) / 2));
+}
+.hero-laptop__face--screen-front, .hero-laptop__face--screen-back { width: var(--laptop-w); height: var(--screen-h); }
+.hero-laptop__face--screen-front {
+  transform: translateZ(calc(var(--screen-thick) / 2));
+  background: var(--color-paper);
+  border: calc(var(--px) * 0.6) solid var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent-hi);
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+}
+.hero-laptop__keyboard {
+  position: absolute; left: 15%; right: 15%; top: 10%; height: 45%;
+  display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8%;
+}
+.hero-laptop__key { background: color-mix(in oklab, var(--color-paper) 75%, transparent); }
+.hero-laptop__trackpad { position: absolute; left: 35%; right: 35%; bottom: 12%; height: 20%; background: color-mix(in oklab, var(--color-paper) 55%, transparent); }
+.hero-laptop__led {
+  position: absolute; top: 50%; right: calc(var(--px) * 0.5);
+  width: calc(var(--px) * 0.3); height: calc(var(--px) * 0.3);
+  background: var(--color-accent-hi);
+  box-shadow: 0 0 calc(var(--px) * 0.25) var(--color-accent-hi);
+  transform: translateY(-50%);
+}
+.hero-laptop__hinge {
+  position: absolute; top: 0; left: calc(var(--laptop-w) / -2);
+  width: var(--laptop-w); height: calc(var(--px) * 0.3);
+  margin-top: calc(var(--px) * -0.15);
+  background: var(--color-accent-hi);
+}
+.hero-laptop__face--screen-back { transform: rotateY(180deg) translateZ(calc(var(--screen-thick) / 2)); }
+.hero-laptop__face--screen-right, .hero-laptop__face--screen-left {
+  width: var(--screen-thick); height: var(--screen-h);
+  left: calc((var(--laptop-w) - var(--screen-thick)) / 2);
+}
+.hero-laptop__face--screen-right { transform: rotateY(90deg) translateZ(calc(var(--laptop-w) / 2)); }
+.hero-laptop__face--screen-left { transform: rotateY(-90deg) translateZ(calc(var(--laptop-w) / 2)); }
+@keyframes hero-laptop-spin { to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  /* The intro splash never plays under reduced motion (IntroSplash.tsx), so Hero's entrance
+     shouldn't wait for it either — reset each delay back to its un-synced value. */
+  .hero-laptop__stage { animation: none; }
+  .hero__head .prompt { animation-delay: 80ms; }
+  .hero__actions { animation-delay: 2500ms; }
+  .type--whoami { animation-delay: 300ms; }
+  .type-wipe { animation-delay: 550ms; }
+  .type-wipe--lead { animation-delay: 1250ms; }
+  .type-wipe--comment { animation-delay: 1950ms; }
+  .caret { animation-delay: 1250ms; }
+}
 
 /* -- sections -- */
 .section { padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
@@ -166,7 +255,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .timeline__spine-fill { position: absolute; inset: 0; background: var(--color-ink-2); transform-origin: top; transform: scaleY(var(--progress, 1)); transition: transform var(--dur-micro) linear; }
 .timeline__dot { position: absolute; left: -3px; top: calc(var(--dot-pos, 0) * 100%); width: 7px; height: 7px; background: var(--color-rule-2); outline: 3px solid var(--color-paper); transition: background-color var(--dur-micro) steps(1); }
 .timeline__dot.is-active { background: var(--color-accent); }
-.timeline__dot.is-active::after { content: ""; position: absolute; inset: -5px; border: var(--rule-hair) solid var(--color-accent); border-radius: 50%; opacity: 0.8; animation: dot-ring var(--dur-short) var(--ease-out); }
+.timeline__dot.is-active::after { content: ""; position: absolute; inset: -5px; border: var(--rule-hair) solid var(--color-accent); border-radius: 50%; opacity: 0.8; animation: dot-ring var(--dur-short) var(--ease-out) forwards; }
 @keyframes dot-ring { to { transform: scale(1.8); opacity: 0; } }
 
 .exp-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); margin-top: var(--space-2xl); }
@@ -204,7 +293,9 @@ a:hover { text-decoration-color: var(--color-accent); }
 
 /* -- skills modal -- */
 .skills-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: var(--space-lg); background: color-mix(in oklab, var(--color-paper) 80%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: modal-fade-in var(--dur-short) var(--ease-out); }
+.skills-modal.is-closing { animation: fade-out var(--dur-short) var(--ease-out) forwards; }
 .skills-modal__card { width: min(100%, 480px); max-height: min(80vh, 560px); overflow-y: auto; border: var(--rule-hair) solid var(--color-rule-2); border-top: 2px solid var(--color-accent); background: var(--color-paper-2); padding: var(--space-xl); animation: modal-rise-in var(--dur-short) var(--ease-out); }
+.skills-modal.is-closing .skills-modal__card { animation: modal-rise-out var(--dur-short) var(--ease-out) forwards; }
 .skills-modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); margin-bottom: var(--space-lg); }
 .skills-modal__head h3 { color: var(--color-accent); }
 .skills-modal__close { border: var(--rule-hair) solid var(--color-rule-2); background: transparent; color: var(--color-muted); font: 500 var(--text-sm) var(--font-body); padding: var(--space-3xs) var(--space-sm); cursor: pointer; }
@@ -213,6 +304,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 }
 @keyframes modal-fade-in { from { opacity: 0; } }
 @keyframes modal-rise-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes modal-rise-out { to { opacity: 0; transform: translateY(12px); } }
 
 /* -- formation -- */
 .edu-row { padding-block: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule-2); }
@@ -238,6 +330,9 @@ a:hover { text-decoration-color: var(--color-accent); }
 .footer__contacts a { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); text-decoration: none; transition: color var(--dur-micro) steps(1); }
 .footer__contacts a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: var(--rule-hair); background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); }
 .footer__contacts a .icon { color: var(--color-muted); transition: color var(--dur-micro) steps(1); }
+.footer__contacts a:focus-visible { color: var(--color-accent); }
+.footer__contacts a:focus-visible::after { transform: scaleX(1); }
+.footer__contacts a:focus-visible .icon { color: var(--color-accent); }
 @media (hover: hover) and (pointer: fine) {
   .footer__contacts a:hover { color: var(--color-accent); }
   .footer__contacts a:hover::after { transform: scaleX(1); }
@@ -249,26 +344,56 @@ a:hover { text-decoration-color: var(--color-accent); }
 .reveal { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
 .js .reveal:not(.in-view) { opacity: 0; transform: translateY(16px); }
 
-/* -- intro splash -- */
-.intro-splash { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; background: var(--color-paper); pointer-events: none; animation: intro-overlay-out 600ms var(--ease-out) 2500ms forwards; }
-.intro-splash__laptop { width: min(55vw, 360px); height: auto; opacity: 0; transform: scale(0.92); animation: intro-in 600ms var(--ease-out) 200ms forwards; }
-.intro-splash__base { fill: var(--color-paper-3); stroke: var(--color-rule-2); stroke-width: 2; }
-.intro-splash__bezel { fill: var(--color-paper-2); stroke: var(--color-rule-2); stroke-width: 2; }
-.intro-splash__chrome { animation: intro-chrome-out 700ms var(--ease-out) 1700ms forwards; }
-.intro-splash__screen { fill: var(--color-paper); }
-.intro-splash__logo { opacity: 0; animation: intro-in 400ms var(--ease-out) 700ms forwards; }
-.intro-splash__prompt { font: 700 20px var(--font-display); fill: var(--color-accent); opacity: 0; animation: intro-in 400ms var(--ease-out) 500ms forwards; }
-.intro-splash__portal { transform-box: fill-box; transform-origin: center; animation: intro-dive 900ms var(--ease-in-out) 1700ms forwards; }
-@keyframes intro-in { to { opacity: 1; transform: scale(1); } }
-@keyframes intro-chrome-out { to { opacity: 0; } }
-@keyframes intro-dive { to { transform: scale(9); } }
+/* -- intro splash --
+   Timing: the backdrop and the last pixel both finish at SWEEP_START + SWEEP_SPAN + 350
+   (500 + 900 + 350 = 1750ms, see IntroSplash.tsx). --hero-reveal-sync below is that same
+   number, so the Hero section's own entrance (defined further down) starts right as this
+   finishes instead of having already played out underneath it. */
+.intro-splash { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; pointer-events: none; animation: intro-overlay-out 200ms linear 1800ms forwards; }
+/* IntroSplash renders nothing once its reveal animation ends (see onAnimationEnd in
+   IntroSplash.tsx), so this hides every other top-level section for exactly as long as
+   the overlay exists — none of the real page can show through the dissolve. The fade-in
+   starts at 1750ms (the instant the dissolve finishes) and must finish before the intro
+   unmounts at 1800+200=2000ms, or the selector stops matching mid-fade and the page would
+   jump-cut to fully visible — 220ms leaves a safe 30ms margin. */
+.intro-splash ~ * { opacity: 0; animation: intro-page-in var(--dur-short) var(--ease-out) 1750ms forwards; }
+@keyframes intro-page-in { to { opacity: 1; } }
+.intro-splash__backdrop { position: absolute; inset: 0; background: var(--color-paper); animation: fade-out 1250ms var(--ease-out) 500ms forwards; }
+.intro-splash__curtain { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(28, 1fr); grid-template-rows: repeat(14, 1fr); }
+.intro-splash__px {
+  opacity: 0;
+  background-color: var(--color-accent);
+  animation: intro-px-pulse 350ms var(--ease-out) forwards;
+  animation-delay: var(--delay);
+}
+.intro-splash__px:nth-child(3n) { background-color: var(--color-accent-hi); }
+@keyframes intro-px-pulse {
+  0% { opacity: 0; transform: scale(0.6); }
+  20% { opacity: 1; transform: scale(1); animation-timing-function: var(--ease-out); }
+  100% { opacity: 0; transform: scale(0.85); }
+}
 @keyframes intro-overlay-out { to { opacity: 0; } }
+
+/* -- scroll cat companion -- */
+.scroll-cat { position: fixed; top: 0; right: 5px; z-index: var(--z-sticky); width: 48px; pointer-events: none; will-change: transform; }
+.scroll-cat__perch { transform-origin: 50% 100%; animation: cat-idle 2600ms var(--ease-in-out) infinite; }
+.scroll-cat__land { transform-origin: 50% 100%; }
+.scroll-cat__perch.is-active .scroll-cat__land { animation: cat-land 480ms var(--ease-out) forwards; }
+.scroll-cat__art { display: block; width: 100%; height: auto; filter: var(--glow-accent); }
+.scroll-cat__pixel { fill: var(--color-accent); }
+.scroll-cat__pixel--eye { fill: var(--color-accent-hi); }
+@keyframes cat-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes cat-land {
+  0% { transform: translate(6px, -16px) scaleY(1.12); }
+  60% { transform: translate(-5px, 2px) scaleY(0.88); }
+  100% { transform: translate(-6px, 0) scaleY(1); }
+}
 
 /* -- responsive -- */
 @media (min-width: 60rem) {
   .hero__grid { flex-direction: row; align-items: center; }
   .hero__head { flex: 0 0 41.666%; }
-  .well { flex: 1; }
+  .hero-laptop { flex: 1; }
 }
 @media (max-width: 60rem) {
   .profile-grid { grid-template-columns: 1fr; }

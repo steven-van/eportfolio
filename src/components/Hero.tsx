@@ -1,9 +1,10 @@
 import { useCv, useUi } from '../hooks/useCv'
 import { Reveal } from './Reveal'
 import { MatrixRain } from './MatrixRain'
+import { HeroLaptopSpin } from './HeroLaptopSpin'
 
 export function Hero() {
-  const { profile, currentRole } = useCv()
+  const { profile } = useCv()
   const ui = useUi()
 
   return (
@@ -32,34 +33,8 @@ export function Hero() {
           </div>
         </div>
 
-        <Reveal as="figure" className="well">
-          <figcaption className="well__caption">
-            <span>role.txt</span>
-            <span className="chip chip--status">{currentRole.status}</span>
-          </figcaption>
-          <dl className="well__cells">
-            <div className="well__cell">
-              <dt>{ui.wellRole}</dt>
-              <dd>{currentRole.title}</dd>
-            </div>
-            <div className="well__cell">
-              <dt>{ui.wellCompany}</dt>
-              <dd>{currentRole.company}</dd>
-            </div>
-            <div className="well__cell">
-              <dt>{ui.wellContract}</dt>
-              <dd>{currentRole.type}</dd>
-            </div>
-            <div className="well__cell">
-              <dt>{ui.wellSince}</dt>
-              <dd className="num">{currentRole.since}</dd>
-            </div>
-          </dl>
-          <ul className="stack">
-            {currentRole.stack.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
+        <Reveal as="figure" className="hero-laptop">
+          <HeroLaptopSpin />
         </Reveal>
       </div>
     </section>
