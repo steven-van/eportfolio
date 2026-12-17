@@ -336,6 +336,21 @@ a:hover { text-decoration-color: var(--color-accent); }
 @keyframes intro-dive { to { transform: scale(9); } }
 @keyframes intro-overlay-out { to { opacity: 0; } }
 
+/* -- scroll cat companion -- */
+.scroll-cat { position: fixed; top: 0; right: 5px; z-index: var(--z-sticky); width: 48px; pointer-events: none; will-change: transform; }
+.scroll-cat__perch { transform-origin: 50% 100%; animation: cat-idle 2600ms var(--ease-in-out) infinite; }
+.scroll-cat__land { transform-origin: 50% 100%; }
+.scroll-cat__perch.is-active .scroll-cat__land { animation: cat-land 480ms var(--ease-out) forwards; }
+.scroll-cat__art { display: block; width: 100%; height: auto; filter: var(--glow-accent); }
+.scroll-cat__pixel { fill: var(--color-accent); }
+.scroll-cat__pixel--eye { fill: var(--color-accent-hi); }
+@keyframes cat-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes cat-land {
+  0% { transform: translate(6px, -16px) scaleY(1.12); }
+  60% { transform: translate(-5px, 2px) scaleY(0.88); }
+  100% { transform: translate(-6px, 0) scaleY(1); }
+}
+
 /* -- responsive -- */
 @media (min-width: 60rem) {
   .hero__grid { flex-direction: row; align-items: center; }
