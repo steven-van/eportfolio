@@ -375,18 +375,39 @@ a:hover { text-decoration-color: var(--color-accent); }
 @keyframes intro-overlay-out { to { opacity: 0; } }
 
 /* -- scroll cat companion -- */
-.scroll-cat { position: fixed; top: 0; right: 5px; z-index: var(--z-sticky); width: 48px; pointer-events: none; will-change: transform; }
-.scroll-cat__perch { transform-origin: 50% 100%; animation: cat-idle 2600ms var(--ease-in-out) infinite; }
-.scroll-cat__land { transform-origin: 50% 100%; }
-.scroll-cat__perch.is-active .scroll-cat__land { animation: cat-land 480ms var(--ease-out) forwards; }
+.scroll-cat {
+  position: fixed;
+  left: var(--space-md);
+  bottom: var(--space-md);
+  z-index: var(--z-sticky);
+  width: 48px;
+  pointer-events: none;
+  will-change: transform;
+  --cat-wander-distance: calc(100vw - 48px - 2 * var(--space-md));
+  animation: cat-wander 52s linear infinite;
+}
 .scroll-cat__art { display: block; width: 100%; height: auto; filter: var(--glow-accent); }
 .scroll-cat__pixel { fill: var(--color-accent); }
 .scroll-cat__pixel--eye { fill: var(--color-accent-hi); }
-@keyframes cat-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes cat-land {
-  0% { transform: translate(6px, -16px) scaleY(1.12); }
-  60% { transform: translate(-5px, 2px) scaleY(0.88); }
-  100% { transform: translate(-6px, 0) scaleY(1); }
+/* Walks right in 3 bouncing steps, stands and turns around, walks back the same way, stands
+   and turns back — x and the step bounce move together so it only bobs while actually
+   crossing, not while stopped. */
+@keyframes cat-wander {
+  0%, 8% { transform: translate(0, 0) scaleX(1); }
+  13.67% { transform: translate(calc(var(--cat-wander-distance) * 1 / 6), -4px) scaleX(1); }
+  19.33% { transform: translate(calc(var(--cat-wander-distance) * 2 / 6), 0) scaleX(1); }
+  25% { transform: translate(calc(var(--cat-wander-distance) * 3 / 6), -4px) scaleX(1); }
+  30.67% { transform: translate(calc(var(--cat-wander-distance) * 4 / 6), 0) scaleX(1); }
+  36.33% { transform: translate(calc(var(--cat-wander-distance) * 5 / 6), -4px) scaleX(1); }
+  42%, 46% { transform: translate(var(--cat-wander-distance), 0) scaleX(1); }
+  50% { transform: translate(var(--cat-wander-distance), 0) scaleX(-1); }
+  55.67% { transform: translate(calc(var(--cat-wander-distance) * 5 / 6), -4px) scaleX(-1); }
+  61.33% { transform: translate(calc(var(--cat-wander-distance) * 4 / 6), 0) scaleX(-1); }
+  67% { transform: translate(calc(var(--cat-wander-distance) * 3 / 6), -4px) scaleX(-1); }
+  72.67% { transform: translate(calc(var(--cat-wander-distance) * 2 / 6), 0) scaleX(-1); }
+  78.33% { transform: translate(calc(var(--cat-wander-distance) * 1 / 6), -4px) scaleX(-1); }
+  84%, 88% { transform: translate(0, 0) scaleX(-1); }
+  92%, 100% { transform: translate(0, 0) scaleX(1); }
 }
 
 /* -- responsive -- */
