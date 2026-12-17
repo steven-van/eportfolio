@@ -1,53 +1,23 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
+import { useMotionGate } from './useMotionGate'
+import { useRafScroll } from './useRafScroll'
 
 const NARROW_QUERY = '(max-width: 39.9375rem)'
-const REDUCE_QUERY = '(prefers-reduced-motion: reduce)'
 
 export function useScrollStage<T extends HTMLElement>(count: number) {
   const ref = useRef<T>(null)
-  const [active, setActive] = useState(false)
+  const active = useMotionGate(NARROW_QUERY) && count >= 2
   const [progress, setProgress] = useState(0)
 
-  useLayoutEffect(() => {
+  useRafScroll(() => {
     const el = ref.current
-    if (!el || count < 2) return
-
-    const narrow = window.matchMedia(NARROW_QUERY)
-    const reduce = window.matchMedia(REDUCE_QUERY)
-
-    let ticking = false
-    const update = () => {
-      ticking = false
-      if (narrow.matches || reduce.matches) {
-        setActive(false)
-        return
-      }
-      setActive(true)
-      const rect = el.getBoundingClientRect()
-      const vh = window.innerHeight
-      const total = rect.height - vh
-      const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0
-      setProgress(p * (count - 1))
-    }
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true
-        requestAnimationFrame(update)
-      }
-    }
-
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    narrow.addEventListener('change', update)
-    reduce.addEventListener('change', update)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      narrow.removeEventListener('change', update)
-      reduce.removeEventListener('change', update)
-    }
-  }, [count])
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const vh = window.innerHeight
+    const total = rect.height - vh
+    const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0
+    setProgress(p * (count - 1))
+  }, active)
 
   return { ref, active, progress }
 }
