@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type MouseEvent } from 'react'
+import { useEffect, useId, useRef, useState, type AnimationEvent, type MouseEvent } from 'react'
 import { useUi } from '../hooks/useCv'
 
 export function SkillsModal({
@@ -13,6 +13,11 @@ export function SkillsModal({
   const ui = useUi()
   const titleId = useId()
   const closeRef = useRef<HTMLButtonElement>(null)
+  const [closing, setClosing] = useState(false)
+
+  function requestClose() {
+    setClosing(true)
+  }
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -20,7 +25,7 @@ export function SkillsModal({
     document.body.style.overflow = 'hidden'
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') setClosing(true)
       if (event.key === 'Tab') {
         event.preventDefault()
         closeRef.current?.focus()
@@ -32,18 +37,29 @@ export function SkillsModal({
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [onClose])
+  }, [])
 
   function stopPropagation(event: MouseEvent<HTMLDivElement>) {
     event.stopPropagation()
   }
 
+  function onCardAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
+    if (closing && event.animationName === 'modal-rise-out') onClose()
+  }
+
   return (
-    <div className="skills-modal" onClick={onClose}>
-      <div className="skills-modal__card" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={stopPropagation}>
+    <div className={`skills-modal${closing ? ' is-closing' : ''}`} onClick={requestClose}>
+      <div
+        className="skills-modal__card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={stopPropagation}
+        onAnimationEnd={onCardAnimationEnd}
+      >
         <div className="skills-modal__head">
           <h3 id={titleId}>{category}</h3>
-          <button ref={closeRef} type="button" className="skills-modal__close" onClick={onClose} aria-label={ui.skillsClose}>
+          <button ref={closeRef} type="button" className="skills-modal__close" onClick={requestClose} aria-label={ui.skillsClose}>
             [x]
           </button>
         </div>
