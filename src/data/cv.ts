@@ -21,14 +21,6 @@ export type Cv = {
     linkedin: string
     github: string
   }
-  currentRole: {
-    title: string
-    company: string
-    type: string
-    since: string
-    status: string
-    stack: string[]
-  }
   experiences: Experience[]
   skills: Record<string, string[]>
   education: Education[]
@@ -47,14 +39,6 @@ const fr: Cv = {
     phoneHref: '+33651558733',
     linkedin: 'https://linkedin.com/in/van-steven',
     github: 'https://github.com/steven-van',
-  },
-  currentRole: {
-    title: 'Développeur fullstack',
-    company: "L'Oréal",
-    type: 'Contrat de prestation ESN',
-    since: 'Mars 2026',
-    status: 'en cours',
-    stack: ['React', 'TypeScript', 'Node.js', 'FastAPI', 'MongoDB'],
   },
   experiences: [
     {
@@ -138,14 +122,6 @@ const en: Cv = {
     phoneHref: '+33651558733',
     linkedin: 'https://linkedin.com/in/van-steven',
     github: 'https://github.com/steven-van',
-  },
-  currentRole: {
-    title: 'Fullstack developer',
-    company: "L'Oréal",
-    type: 'IT consulting contract',
-    since: 'March 2026',
-    status: 'ongoing',
-    stack: ['React', 'TypeScript', 'Node.js', 'FastAPI', 'MongoDB'],
   },
   experiences: [
     {
