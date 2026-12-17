@@ -72,7 +72,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .logo-mark img { display: block; }
 
 .lang-toggle { display: flex; border: var(--rule-hair) solid var(--color-rule-2); }
-.lang-toggle__option { font: 500 var(--text-xs) var(--font-display); color: var(--color-muted); background: none; border: none; padding: var(--space-3xs) var(--space-xs); cursor: pointer; transition: color var(--dur-micro) linear, background-color var(--dur-micro) linear; }
+.lang-toggle__option { font: 500 var(--text-xs) var(--font-display); color: var(--color-muted); background: none; border: none; padding: var(--space-3xs) var(--space-xs); cursor: pointer; transition: color var(--dur-micro) steps(1), background-color var(--dur-micro) steps(1); }
 .lang-toggle__option + .lang-toggle__option { border-left: var(--rule-hair) solid var(--color-rule-2); }
 .lang-toggle__option.is-active { color: var(--color-accent-ink); background: var(--color-accent); }
 @media (hover: hover) and (pointer: fine) {
@@ -255,7 +255,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .timeline__spine-fill { position: absolute; inset: 0; background: var(--color-ink-2); transform-origin: top; transform: scaleY(var(--progress, 1)); transition: transform var(--dur-micro) linear; }
 .timeline__dot { position: absolute; left: -3px; top: calc(var(--dot-pos, 0) * 100%); width: 7px; height: 7px; background: var(--color-rule-2); outline: 3px solid var(--color-paper); transition: background-color var(--dur-micro) steps(1); }
 .timeline__dot.is-active { background: var(--color-accent); }
-.timeline__dot.is-active::after { content: ""; position: absolute; inset: -5px; border: var(--rule-hair) solid var(--color-accent); border-radius: 50%; opacity: 0.8; animation: dot-ring var(--dur-short) var(--ease-out); }
+.timeline__dot.is-active::after { content: ""; position: absolute; inset: -5px; border: var(--rule-hair) solid var(--color-accent); border-radius: 50%; opacity: 0.8; animation: dot-ring var(--dur-short) var(--ease-out) forwards; }
 @keyframes dot-ring { to { transform: scale(1.8); opacity: 0; } }
 
 .exp-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); margin-top: var(--space-2xl); }
@@ -330,6 +330,9 @@ a:hover { text-decoration-color: var(--color-accent); }
 .footer__contacts a { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); text-decoration: none; transition: color var(--dur-micro) steps(1); }
 .footer__contacts a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: var(--rule-hair); background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); }
 .footer__contacts a .icon { color: var(--color-muted); transition: color var(--dur-micro) steps(1); }
+.footer__contacts a:focus-visible { color: var(--color-accent); }
+.footer__contacts a:focus-visible::after { transform: scaleX(1); }
+.footer__contacts a:focus-visible .icon { color: var(--color-accent); }
 @media (hover: hover) and (pointer: fine) {
   .footer__contacts a:hover { color: var(--color-accent); }
   .footer__contacts a:hover::after { transform: scaleX(1); }
