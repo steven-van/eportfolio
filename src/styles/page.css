@@ -83,23 +83,27 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero > .container { position: relative; z-index: 1; }
 .hero__grid { display: flex; flex-direction: column; gap: var(--space-2xl); }
 .hero__head { max-width: 56ch; }
-.hero__head .prompt { opacity: 0; animation: rise var(--dur-long) var(--ease-out) 80ms both; }
+/* The Hero entrance plays underneath the intro splash on first load (see IntroSplash.tsx);
+   --hero-reveal-sync delays every step here so it starts once the splash has actually
+   finished revealing the page, instead of having already played out while hidden. */
+:root { --hero-reveal-sync: 1750ms; }
+.hero__head .prompt { opacity: 0; animation: rise var(--dur-long) var(--ease-out) calc(var(--hero-reveal-sync) + 80ms) both; }
 .hero__head h1 { font-size: var(--text-display-s); margin-bottom: var(--space-md); }
-.hero__actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); flex-wrap: wrap; opacity: 0; animation: rise var(--dur-long) var(--ease-out) 2500ms both; }
+.hero__actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); flex-wrap: wrap; opacity: 0; animation: rise var(--dur-long) var(--ease-out) calc(var(--hero-reveal-sync) + 2500ms) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fade-out { to { opacity: 0; } }
 
 /* typing: a short word typed in place of the word (clip-path, never width/height) */
 .type { display: inline-block; clip-path: inset(0 100% 0 0); }
-.type--whoami { animation: type-in 420ms steps(6, end) 300ms both; }
+.type--whoami { animation: type-in 420ms steps(6, end) calc(var(--hero-reveal-sync) + 300ms) both; }
 @keyframes type-in { to { clip-path: inset(0 0 0 0); } }
 
-.type-wipe { clip-path: inset(0 0 100% 0); animation: type-wipe-in 700ms steps(4, end) 550ms both; }
-.type-wipe--lead { animation-duration: 650ms; animation-timing-function: steps(3, end); animation-delay: 1250ms; }
-.type-wipe--comment { animation-duration: 450ms; animation-timing-function: steps(2, end); animation-delay: 1950ms; }
+.type-wipe { clip-path: inset(0 0 100% 0); animation: type-wipe-in 700ms steps(4, end) calc(var(--hero-reveal-sync) + 550ms) both; }
+.type-wipe--lead { animation-duration: 650ms; animation-timing-function: steps(3, end); animation-delay: calc(var(--hero-reveal-sync) + 1250ms); }
+.type-wipe--comment { animation-duration: 450ms; animation-timing-function: steps(2, end); animation-delay: calc(var(--hero-reveal-sync) + 1950ms); }
 @keyframes type-wipe-in { to { clip-path: inset(0 0 0% 0); } }
 
-.caret { display: inline-block; width: 0.5em; height: 0.9em; background: var(--color-accent); vertical-align: -0.08em; margin-left: var(--space-3xs); opacity: 0; animation: blink 1s steps(1) 1250ms infinite; }
+.caret { display: inline-block; width: 0.5em; height: 0.9em; background: var(--color-accent); vertical-align: -0.08em; margin-left: var(--space-3xs); opacity: 0; animation: blink 1s steps(1) calc(var(--hero-reveal-sync) + 1250ms) infinite; }
 @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
 /* -- hero laptop spin -- */
@@ -192,7 +196,16 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero-laptop__face--screen-left { transform: rotateY(-90deg) translateZ(calc(var(--laptop-w) / 2)); }
 @keyframes hero-laptop-spin { to { transform: rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) {
+  /* The intro splash never plays under reduced motion (IntroSplash.tsx), so Hero's entrance
+     shouldn't wait for it either — reset each delay back to its un-synced value. */
   .hero-laptop__stage { animation: none; }
+  .hero__head .prompt { animation-delay: 80ms; }
+  .hero__actions { animation-delay: 2500ms; }
+  .type--whoami { animation-delay: 300ms; }
+  .type-wipe { animation-delay: 550ms; }
+  .type-wipe--lead { animation-delay: 1250ms; }
+  .type-wipe--comment { animation-delay: 1950ms; }
+  .caret { animation-delay: 1250ms; }
 }
 
 /* -- sections -- */
@@ -325,19 +338,34 @@ a:hover { text-decoration-color: var(--color-accent); }
 .reveal { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
 .js .reveal:not(.in-view) { opacity: 0; transform: translateY(16px); }
 
-/* -- intro splash -- */
-.intro-splash { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; background: var(--color-paper); pointer-events: none; animation: intro-overlay-out 600ms var(--ease-out) 2500ms forwards; }
-.intro-splash__laptop { width: min(55vw, 360px); height: auto; opacity: 0; transform: scale(0.92); animation: intro-in 600ms var(--ease-out) 200ms forwards; }
-.intro-splash__base { fill: var(--color-paper-3); stroke: var(--color-rule-2); stroke-width: 2; }
-.intro-splash__bezel { fill: var(--color-paper-2); stroke: var(--color-rule-2); stroke-width: 2; }
-.intro-splash__chrome { animation: intro-chrome-out 700ms var(--ease-out) 1700ms forwards; }
-.intro-splash__screen { fill: var(--color-paper); }
-.intro-splash__logo { opacity: 0; animation: intro-in 400ms var(--ease-out) 700ms forwards; }
-.intro-splash__prompt { font: 700 20px var(--font-display); fill: var(--color-accent); opacity: 0; animation: intro-in 400ms var(--ease-out) 500ms forwards; }
-.intro-splash__portal { transform-box: fill-box; transform-origin: center; animation: intro-dive 900ms var(--ease-in-out) 1700ms forwards; }
-@keyframes intro-in { to { opacity: 1; transform: scale(1); } }
-@keyframes intro-chrome-out { to { opacity: 0; } }
-@keyframes intro-dive { to { transform: scale(9); } }
+/* -- intro splash --
+   Timing: the backdrop and the last pixel both finish at SWEEP_START + SWEEP_SPAN + 350
+   (500 + 900 + 350 = 1750ms, see IntroSplash.tsx). --hero-reveal-sync below is that same
+   number, so the Hero section's own entrance (defined further down) starts right as this
+   finishes instead of having already played out underneath it. */
+.intro-splash { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; pointer-events: none; animation: intro-overlay-out 200ms linear 1800ms forwards; }
+/* IntroSplash renders nothing once its reveal animation ends (see onAnimationEnd in
+   IntroSplash.tsx), so this hides every other top-level section for exactly as long as
+   the overlay exists — none of the real page can show through the dissolve. The fade-in
+   starts at 1750ms (the instant the dissolve finishes) and must finish before the intro
+   unmounts at 1800+200=2000ms, or the selector stops matching mid-fade and the page would
+   jump-cut to fully visible — 220ms leaves a safe 30ms margin. */
+.intro-splash ~ * { opacity: 0; animation: intro-page-in var(--dur-short) var(--ease-out) 1750ms forwards; }
+@keyframes intro-page-in { to { opacity: 1; } }
+.intro-splash__backdrop { position: absolute; inset: 0; background: var(--color-paper); animation: fade-out 1250ms var(--ease-out) 500ms forwards; }
+.intro-splash__curtain { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(28, 1fr); grid-template-rows: repeat(14, 1fr); }
+.intro-splash__px {
+  opacity: 0;
+  background-color: var(--color-accent);
+  animation: intro-px-pulse 350ms var(--ease-out) forwards;
+  animation-delay: var(--delay);
+}
+.intro-splash__px:nth-child(3n) { background-color: var(--color-accent-hi); }
+@keyframes intro-px-pulse {
+  0% { opacity: 0; transform: scale(0.6); }
+  20% { opacity: 1; transform: scale(1); animation-timing-function: var(--ease-out); }
+  100% { opacity: 0; transform: scale(0.85); }
+}
 @keyframes intro-overlay-out { to { opacity: 0; } }
 
 /* -- scroll cat companion -- */
