@@ -41,17 +41,6 @@ h3 { font-weight: 500; }
 
 .icon { flex-shrink: 0; }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  font: 500 var(--text-sm) var(--font-body);
-  padding: var(--space-3xs) var(--space-sm);
-  border-radius: 0;
-  border: var(--rule-hair) solid var(--color-rule-2);
-  color: var(--color-muted);
-}
-.chip--status { color: var(--color-accent); border-color: var(--color-accent-wash); background: var(--color-accent-wash); }
-
 .stack { display: flex; flex-wrap: wrap; gap: var(--space-xs); list-style: none; margin: 0; padding: 0; }
 .stack li {
   font: 500 var(--text-sm) var(--font-outlier);
@@ -112,15 +101,98 @@ a:hover { text-decoration-color: var(--color-accent); }
 .caret { display: inline-block; width: 0.5em; height: 0.9em; background: var(--color-accent); vertical-align: -0.08em; margin-left: var(--space-3xs); opacity: 0; animation: blink 1s steps(1) 1250ms infinite; }
 @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-/* the session well: the current role typed out like `cat role.txt` */
-.well { margin: 0; padding: var(--space-xl); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); position: relative; display: flex; flex-direction: column; gap: var(--space-lg); }
-.well__caption { display: flex; align-items: center; justify-content: space-between; font: 400 var(--text-sm) var(--font-body); color: var(--color-muted); border-bottom: var(--rule-hair) solid var(--color-rule-2); padding-bottom: var(--space-md); }
-.well__caption::before { content: "$ cat "; }
-.well__cells { display: grid; gap: 0; margin: 0; }
-.well__cell { display: grid; grid-template-columns: 9ch 1fr; gap: var(--space-md); align-items: baseline; padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule-2); }
-.well__cell:last-child { border-bottom: none; }
-.well__cell dt { font: 400 var(--text-sm) var(--font-outlier); color: var(--color-muted); }
-.well__cell dd { margin: 0; font: 500 var(--text-md) var(--font-body); color: var(--color-ink); }
+/* -- hero laptop spin -- */
+.hero-laptop {
+  margin: 0; display: flex; align-items: center; justify-content: center; min-height: 420px;
+  perspective: 1400px;
+  filter: var(--glow-accent);
+}
+.hero-laptop__rig {
+  --laptop-w: clamp(260px, 34vw, 380px);
+  --px: calc(var(--laptop-w) / 16);
+  --base-depth: calc(var(--px) * 8);
+  --base-thick: calc(var(--px) * 1.1);
+  --screen-h: calc(var(--px) * 12);
+  --screen-thick: calc(var(--px) * 0.5);
+  --screen-tilt: 12deg;
+  position: relative;
+  width: var(--laptop-w);
+  height: calc(var(--base-depth) + var(--screen-h));
+  transform-style: preserve-3d;
+  transform: translateY(3%) rotateX(-20deg);
+}
+.hero-laptop__stage { position: absolute; inset: 0; transform-style: preserve-3d; animation: hero-laptop-spin 7s linear infinite; }
+.hero-laptop__base { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; width: var(--laptop-w); height: var(--base-thick); margin: calc(var(--base-thick) / -2) 0 0 calc(var(--laptop-w) / -2); }
+/* Pivots the screen around the hinge line (top-back edge of the base) before tilting it open. */
+.hero-laptop__screen-pivot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  transform: translate3d(0, calc(-1 * var(--base-thick) / 2), calc(-1 * var(--base-depth) / 2)) rotateX(var(--screen-tilt));
+}
+.hero-laptop__screen {
+  position: absolute;
+  top: calc(-1 * var(--screen-h));
+  left: calc(var(--laptop-w) / -2);
+  width: var(--laptop-w);
+  height: var(--screen-h);
+  transform-style: preserve-3d;
+}
+.hero-laptop__face { position: absolute; top: 0; left: 0; backface-visibility: hidden; background: var(--color-accent); }
+.hero-laptop__face--base-front, .hero-laptop__face--base-back { width: var(--laptop-w); height: var(--base-thick); }
+.hero-laptop__face--base-front { transform: translateZ(calc(var(--base-depth) / 2)); }
+.hero-laptop__face--base-back { transform: rotateY(180deg) translateZ(calc(var(--base-depth) / 2)); }
+.hero-laptop__face--base-right, .hero-laptop__face--base-left {
+  width: var(--base-depth); height: var(--base-thick);
+  left: calc((var(--laptop-w) - var(--base-depth)) / 2);
+}
+.hero-laptop__face--base-right { transform: rotateY(90deg) translateZ(calc(var(--laptop-w) / 2)); }
+.hero-laptop__face--base-left { transform: rotateY(-90deg) translateZ(calc(var(--laptop-w) / 2)); }
+.hero-laptop__face--base-top {
+  width: var(--laptop-w); height: var(--base-depth);
+  top: calc((var(--base-thick) - var(--base-depth)) / 2);
+  transform: rotateX(90deg) translateZ(calc(var(--base-thick) / 2));
+}
+.hero-laptop__face--screen-front, .hero-laptop__face--screen-back { width: var(--laptop-w); height: var(--screen-h); }
+.hero-laptop__face--screen-front {
+  transform: translateZ(calc(var(--screen-thick) / 2));
+  background: var(--color-paper);
+  border: calc(var(--px) * 0.6) solid var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent-hi);
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+}
+.hero-laptop__keyboard {
+  position: absolute; left: 15%; right: 15%; top: 10%; height: 45%;
+  display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8%;
+}
+.hero-laptop__key { background: color-mix(in oklab, var(--color-paper) 75%, transparent); }
+.hero-laptop__trackpad { position: absolute; left: 35%; right: 35%; bottom: 12%; height: 20%; background: color-mix(in oklab, var(--color-paper) 55%, transparent); }
+.hero-laptop__led {
+  position: absolute; top: 50%; right: calc(var(--px) * 0.5);
+  width: calc(var(--px) * 0.3); height: calc(var(--px) * 0.3);
+  background: var(--color-accent-hi);
+  box-shadow: 0 0 calc(var(--px) * 0.25) var(--color-accent-hi);
+  transform: translateY(-50%);
+}
+.hero-laptop__hinge {
+  position: absolute; top: 0; left: calc(var(--laptop-w) / -2);
+  width: var(--laptop-w); height: calc(var(--px) * 0.3);
+  margin-top: calc(var(--px) * -0.15);
+  background: var(--color-accent-hi);
+}
+.hero-laptop__face--screen-back { transform: rotateY(180deg) translateZ(calc(var(--screen-thick) / 2)); }
+.hero-laptop__face--screen-right, .hero-laptop__face--screen-left {
+  width: var(--screen-thick); height: var(--screen-h);
+  left: calc((var(--laptop-w) - var(--screen-thick)) / 2);
+}
+.hero-laptop__face--screen-right { transform: rotateY(90deg) translateZ(calc(var(--laptop-w) / 2)); }
+.hero-laptop__face--screen-left { transform: rotateY(-90deg) translateZ(calc(var(--laptop-w) / 2)); }
+@keyframes hero-laptop-spin { to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-laptop__stage { animation: none; }
+}
 
 /* -- sections -- */
 .section { padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
@@ -268,7 +340,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 @media (min-width: 60rem) {
   .hero__grid { flex-direction: row; align-items: center; }
   .hero__head { flex: 0 0 41.666%; }
-  .well { flex: 1; }
+  .hero-laptop { flex: 1; }
 }
 @media (max-width: 60rem) {
   .profile-grid { grid-template-columns: 1fr; }
