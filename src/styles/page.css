@@ -87,6 +87,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero__head h1 { font-size: var(--text-display-s); margin-bottom: var(--space-md); }
 .hero__actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); flex-wrap: wrap; opacity: 0; animation: rise var(--dur-long) var(--ease-out) 2500ms both; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-out { to { opacity: 0; } }
 
 /* typing: a short word typed in place of the word (clip-path, never width/height) */
 .type { display: inline-block; clip-path: inset(0 100% 0 0); }
@@ -276,7 +277,9 @@ a:hover { text-decoration-color: var(--color-accent); }
 
 /* -- skills modal -- */
 .skills-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: var(--space-lg); background: color-mix(in oklab, var(--color-paper) 80%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: modal-fade-in var(--dur-short) var(--ease-out); }
+.skills-modal.is-closing { animation: fade-out var(--dur-short) var(--ease-out) forwards; }
 .skills-modal__card { width: min(100%, 480px); max-height: min(80vh, 560px); overflow-y: auto; border: var(--rule-hair) solid var(--color-rule-2); border-top: 2px solid var(--color-accent); background: var(--color-paper-2); padding: var(--space-xl); animation: modal-rise-in var(--dur-short) var(--ease-out); }
+.skills-modal.is-closing .skills-modal__card { animation: modal-rise-out var(--dur-short) var(--ease-out) forwards; }
 .skills-modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); margin-bottom: var(--space-lg); }
 .skills-modal__head h3 { color: var(--color-accent); }
 .skills-modal__close { border: var(--rule-hair) solid var(--color-rule-2); background: transparent; color: var(--color-muted); font: 500 var(--text-sm) var(--font-body); padding: var(--space-3xs) var(--space-sm); cursor: pointer; }
@@ -285,6 +288,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 }
 @keyframes modal-fade-in { from { opacity: 0; } }
 @keyframes modal-rise-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes modal-rise-out { to { opacity: 0; transform: translateY(12px); } }
 
 /* -- formation -- */
 .edu-row { padding-block: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule-2); }
