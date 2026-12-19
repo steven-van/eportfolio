@@ -1,11 +1,10 @@
-import { useEffect, useLayoutEffect, useState, type AnimationEvent, type CSSProperties } from 'react'
+import { useState, type AnimationEvent, type CSSProperties } from 'react'
 
 const CURTAIN_COLUMNS = 28
 const CURTAIN_ROWS = 14
-const SWEEP_START = 120
-const SWEEP_SPAN = 380
+const SWEEP_START = 500
+const SWEEP_SPAN = 900
 const NOISE = 0.7
-const SEEN_KEY = 'intro-seen'
 
 function buildPixelDelays() {
   const delays: number[] = []
@@ -18,41 +17,13 @@ function buildPixelDelays() {
   return delays
 }
 
-function introAllowed() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  try {
-    return !sessionStorage.getItem(SEEN_KEY)
-  } catch {
-    return true
-  }
+function shouldShowIntro() {
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 export function IntroSplash() {
-  const [show, setShow] = useState(introAllowed)
+  const [show, setShow] = useState(shouldShowIntro)
   const [delays] = useState(buildPixelDelays)
-
-  useLayoutEffect(() => {
-    if (!show) return
-    try {
-      sessionStorage.setItem(SEEN_KEY, '1')
-    } catch {
-      // Storage unavailable: the splash still plays once per page load.
-    }
-    const root = document.documentElement
-    root.classList.add('intro-active')
-    return () => root.classList.remove('intro-active')
-  }, [show])
-
-  useEffect(() => {
-    if (!show) return
-    const skip = () => setShow(false)
-    window.addEventListener('pointerdown', skip)
-    window.addEventListener('keydown', skip)
-    return () => {
-      window.removeEventListener('pointerdown', skip)
-      window.removeEventListener('keydown', skip)
-    }
-  }, [show])
 
   if (!show) return null
 
