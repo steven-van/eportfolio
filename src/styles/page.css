@@ -352,9 +352,11 @@ a:hover { text-decoration-color: var(--color-accent); }
   width: 48px;
   pointer-events: none;
   will-change: transform;
+  transition: opacity var(--dur-short) var(--ease-out);
   --cat-wander-distance: calc(100vw - 48px - 2 * var(--space-md));
   animation: cat-wander 52s linear infinite;
 }
+.scroll-cat.is-hidden { opacity: 0; animation-play-state: paused; }
 .scroll-cat__art { display: block; width: 100%; height: auto; filter: var(--glow-accent); }
 .scroll-cat__pixel { fill: var(--color-accent); }
 .scroll-cat__pixel--eye { fill: var(--color-accent-hi); }
