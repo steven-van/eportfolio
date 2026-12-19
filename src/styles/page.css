@@ -2,8 +2,6 @@
 @import url("./tokens.css");
 @import url("./base.css");
 
-@import url("https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap");
-
 /* -- terminal type -- */
 body { font-stretch: var(--stretch-body); font-variant-numeric: tabular-nums; }
 h1, h2, h3 { font-stretch: var(--stretch-display); }
