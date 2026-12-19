@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Lang } from '../data/cv'
 import { LanguageContext } from './languageState'
+import { getUi } from './ui'
 
 const STORAGE_KEY = 'lang'
 
@@ -14,6 +15,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang
+    const ui = getUi(lang)
+    document.title = ui.metaTitle
+    document.querySelector('meta[name="description"]')?.setAttribute('content', ui.metaDescription)
     localStorage.setItem(STORAGE_KEY, lang)
   }, [lang])
 

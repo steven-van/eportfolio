@@ -8,14 +8,19 @@ import { Footer } from './components/Footer'
 import { IntroSplash } from './components/IntroSplash'
 import { ScrollCat } from './components/ScrollCat'
 import { LanguageProvider } from './i18n/LanguageProvider'
+import { useUi } from './hooks/useUi'
 
-function App() {
+function Page() {
+  const ui = useUi()
   return (
-    <LanguageProvider>
+    <>
+      <a className="skip-link" href="#main-content">
+        {ui.skipToContent}
+      </a>
       <IntroSplash />
       <ScrollCat />
       <Nav />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Hero />
         <Experience />
         <Skills />
@@ -23,6 +28,14 @@ function App() {
         <Profile />
       </main>
       <Footer />
+    </>
+  )
+}
+
+function App() {
+  return (
+    <LanguageProvider>
+      <Page />
     </LanguageProvider>
   )
 }
