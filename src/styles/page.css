@@ -226,7 +226,7 @@ a:hover { text-decoration-color: var(--color-accent); }
   transform-origin: left;
   transition: transform var(--dur-long) var(--ease-out);
 }
-.js .section-head:not(.in-view) .section-head__rule { transform: scaleX(0); }
+.js .section-head:not(.is-in-view) .section-head__rule { transform: scaleX(0); }
 .section-head h2 {
   display: flex;
   align-items: center;
@@ -237,7 +237,7 @@ a:hover { text-decoration-color: var(--color-accent); }
   transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
   transition-delay: 120ms;
 }
-.js .section-head:not(.in-view) h2 { opacity: 0; transform: translateY(12px); }
+.js .section-head:not(.is-in-view) h2 { opacity: 0; transform: translateY(12px); }
 .section-head h2 .icon { flex-shrink: 0; }
 .section-head h2 span { min-width: 0; overflow-wrap: break-word; }
 
@@ -342,7 +342,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 
 /* -- reveal (hero well, skills rows, education rows) -- */
 .reveal { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
-.js .reveal:not(.in-view) { opacity: 0; transform: translateY(16px); }
+.js .reveal:not(.is-in-view) { opacity: 0; transform: translateY(16px); }
 
 /* -- intro splash --
    Timing: the backdrop and the last pixel both finish at SWEEP_START + SWEEP_SPAN + 350

@@ -16,7 +16,7 @@ export function Reveal({
   return (
     <Tag
       ref={ref}
-      className={`reveal${inView ? ' in-view' : ''}${className ? ` ${className}` : ''}`}
+      className={`reveal${inView ? ' is-in-view' : ''}${className ? ` ${className}` : ''}`}
       style={{ '--i': index } as CSSProperties}
     >
       {children}

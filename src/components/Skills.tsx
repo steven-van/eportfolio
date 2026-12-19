@@ -58,7 +58,7 @@ function SkillFolder({
 }) {
   const { ref, inView } = useReveal<HTMLLIElement>()
   return (
-    <li ref={ref} className={`reveal${inView ? ' in-view' : ''}`} style={{ '--i': index } as CSSProperties}>
+    <li ref={ref} className={`reveal${inView ? ' is-in-view' : ''}`} style={{ '--i': index } as CSSProperties}>
       <button type="button" className="folder" onClick={onOpen} aria-haspopup="dialog">
         <svg className="icon folder__icon" width="36" height="36" aria-hidden="true">
           <use href={`${import.meta.env.BASE_URL}icons.svg#icon-folder`} />
