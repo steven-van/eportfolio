@@ -26,6 +26,7 @@ h3 { font-weight: 500; }
   color: var(--color-ink);
   font: 500 var(--text-md) / 1 var(--font-body);
   text-decoration: none;
+  white-space: nowrap;
   transition: background-color var(--dur-micro) steps(1), border-color var(--dur-micro) steps(1), transform var(--dur-micro) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -68,7 +69,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .logo-mark img { display: block; }
 
 .lang-toggle { display: flex; border: var(--rule-hair) solid var(--color-rule-2); }
-.lang-toggle__option { font: 500 var(--text-xs) var(--font-display); color: var(--color-muted); background: none; border: none; padding: var(--space-3xs) var(--space-xs); cursor: pointer; transition: color var(--dur-micro) steps(1), background-color var(--dur-micro) steps(1); }
+.lang-toggle__option { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font: 500 var(--text-xs) var(--font-display); color: var(--color-muted); background: none; border: none; padding: 0 var(--space-sm); cursor: pointer; transition: color var(--dur-micro) steps(1), background-color var(--dur-micro) steps(1); }
 .lang-toggle__option + .lang-toggle__option { border-left: var(--rule-hair) solid var(--color-rule-2); }
 .lang-toggle__option.is-active { color: var(--color-accent-ink); background: var(--color-accent); }
 @media (hover: hover) and (pointer: fine) {
@@ -280,7 +281,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .skills-modal.is-open .skills-modal__card { opacity: 1; transform: none; }
 .skills-modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); margin-bottom: var(--space-lg); }
 .skills-modal__head h3 { color: var(--color-accent); }
-.skills-modal__close { border: var(--rule-hair) solid var(--color-rule-2); background: transparent; color: var(--color-muted); font: 500 var(--text-sm) var(--font-body); padding: var(--space-3xs) var(--space-sm); cursor: pointer; }
+.skills-modal__close { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: var(--rule-hair) solid var(--color-rule-2); background: transparent; color: var(--color-muted); font: 500 var(--text-sm) var(--font-body); padding: 0 var(--space-sm); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
   .skills-modal__close:hover { border-color: var(--color-accent); color: var(--color-accent); }
 }
@@ -306,7 +307,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-lg); }
 .footer__mark { font: 500 var(--text-lg) var(--font-display); }
 .footer__contacts { display: flex; flex-wrap: wrap; gap: var(--space-xl); list-style: none; margin: 0; padding: 0; }
-.footer__contacts a { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); text-decoration: none; transition: color var(--dur-micro) steps(1); }
+.footer__contacts a { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; text-decoration: none; transition: color var(--dur-micro) steps(1); }
 .footer__contacts a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: var(--rule-hair); background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); }
 .footer__contacts a .icon { color: var(--color-muted); transition: color var(--dur-micro) steps(1); }
 .footer__contacts a:focus-visible { color: var(--color-accent); }
@@ -393,4 +394,6 @@ a:hover { text-decoration-color: var(--color-accent); }
 @media (max-width: 40rem) {
   .timeline { padding-left: 32px; }
   .timeline__spine { left: 2px; }
+  .nav__actions { gap: var(--space-xs); }
+  .nav__actions > .key { padding-inline: var(--space-sm); }
 }
