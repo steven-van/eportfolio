@@ -12,7 +12,6 @@ h3 { font-weight: 500; }
 .num { font-weight: 400; font-stretch: var(--stretch-display); }
 .prompt { color: var(--color-muted); font-size: var(--text-sm); margin: 0 0 var(--space-sm); }
 .prompt::before { content: "$ "; }
-.comment { color: var(--color-muted); font-size: var(--text-sm); margin-top: var(--space-sm); }
 
 /* -- controls -- */
 .key {
@@ -52,9 +51,6 @@ h3 { font-weight: 500; }
 .stack li::before { content: "["; color: var(--color-muted); }
 .stack li::after { content: "]"; color: var(--color-muted); }
 .stack li:hover { border-color: var(--color-accent); color: var(--color-ink); }
-.stack--inline li { border: none; padding: 0; margin-right: var(--space-sm); }
-.stack--inline li:hover { border: none; color: var(--color-accent); }
-.stack--inline { gap: var(--space-2xs) var(--space-sm); }
 
 a { text-decoration-color: var(--color-rule-2); text-underline-offset: 0.2em; }
 a:hover { text-decoration-color: var(--color-accent); }
@@ -86,9 +82,6 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero > .container { position: relative; z-index: 1; }
 .hero__grid { display: flex; flex-direction: column; gap: var(--space-2xl); }
 .hero__head { max-width: 56ch; }
-/* The Hero entrance plays underneath the intro splash on first load (see IntroSplash.tsx);
-   --hero-reveal-sync delays every step here so it starts once the splash has actually
-   finished revealing the page, instead of having already played out while hidden. */
 :root { --hero-reveal-sync: 1750ms; }
 .hero__head .prompt { opacity: 0; animation: rise var(--dur-long) var(--ease-out) calc(var(--hero-reveal-sync) + 80ms) both; }
 .hero__head h1 { font-size: var(--text-display-s); margin-bottom: var(--space-md); }
@@ -96,14 +89,12 @@ a:hover { text-decoration-color: var(--color-accent); }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fade-out { to { opacity: 0; } }
 
-/* typing: a short word typed in place of the word (clip-path, never width/height) */
 .type { display: inline-block; clip-path: inset(0 100% 0 0); }
 .type--whoami { animation: type-in 420ms steps(6, end) calc(var(--hero-reveal-sync) + 300ms) both; }
 @keyframes type-in { to { clip-path: inset(0 0 0 0); } }
 
 .type-wipe { clip-path: inset(0 0 100% 0); animation: type-wipe-in 700ms steps(4, end) calc(var(--hero-reveal-sync) + 550ms) both; }
 .type-wipe--lead { animation-duration: 650ms; animation-timing-function: steps(3, end); animation-delay: calc(var(--hero-reveal-sync) + 1250ms); }
-.type-wipe--comment { animation-duration: 450ms; animation-timing-function: steps(2, end); animation-delay: calc(var(--hero-reveal-sync) + 1950ms); }
 @keyframes type-wipe-in { to { clip-path: inset(0 0 0% 0); } }
 
 .caret { display: inline-block; width: 0.5em; height: 0.9em; background: var(--color-accent); vertical-align: -0.08em; margin-left: var(--space-3xs); opacity: 0; animation: blink 1s steps(1) calc(var(--hero-reveal-sync) + 1250ms) infinite; }
@@ -131,7 +122,6 @@ a:hover { text-decoration-color: var(--color-accent); }
 }
 .hero-laptop__stage { position: absolute; inset: 0; transform-style: preserve-3d; animation: hero-laptop-spin 7s linear infinite; }
 .hero-laptop__base { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; width: var(--laptop-w); height: var(--base-thick); margin: calc(var(--base-thick) / -2) 0 0 calc(var(--laptop-w) / -2); }
-/* Pivots the screen around the hinge line (top-back edge of the base) before tilting it open. */
 .hero-laptop__screen-pivot {
   position: absolute;
   top: 50%;
@@ -199,15 +189,12 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero-laptop__face--screen-left { transform: rotateY(-90deg) translateZ(calc(var(--laptop-w) / 2)); }
 @keyframes hero-laptop-spin { to { transform: rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  /* The intro splash never plays under reduced motion (IntroSplash.tsx), so Hero's entrance
-     shouldn't wait for it either — reset each delay back to its un-synced value. */
   .hero-laptop__stage { animation: none; }
   .hero__head .prompt { animation-delay: 80ms; }
   .hero__actions { animation-delay: 2500ms; }
   .type--whoami { animation-delay: 300ms; }
   .type-wipe { animation-delay: 550ms; }
   .type-wipe--lead { animation-delay: 1250ms; }
-  .type-wipe--comment { animation-delay: 1950ms; }
   .caret { animation-delay: 1250ms; }
 }
 
@@ -241,7 +228,6 @@ a:hover { text-decoration-color: var(--color-accent); }
 .section-head h2 .icon { flex-shrink: 0; }
 .section-head h2 span { min-width: 0; overflow-wrap: break-word; }
 
-/* pin-stage: the whole section pins full-viewport while its entries step through one at a time, the thread drawing behind them; falls back to a plain stacked list without JS, under reduced motion, or below 40rem */
 .pin-stage__inner { display: flex; flex-direction: column; gap: var(--space-lg); }
 .pin-stage--active .pin-stage__inner { position: sticky; top: var(--nav-height); padding-block: var(--space-xl); }
 .pin-stage__viewport { position: relative; }
@@ -249,7 +235,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .pin-stage--active .pin-stage__viewport--overlay > * { grid-area: 1 / 1; }
 .pin-stage--active .pin-stage__viewport--stack { display: flex; flex-direction: column; gap: var(--space-md); }
 
-/* -- the fil directeur: a scroll-drawn command-log spine, shared by experience and formation -- */
+/* -- fil directeur -- */
 .timeline { position: relative; padding-left: 48px; }
 .timeline__spine { position: absolute; left: 3px; top: 10px; bottom: 10px; width: var(--rule-hair); background: var(--color-rule-2); }
 .timeline__spine-fill { position: absolute; inset: 0; background: var(--color-ink-2); transform-origin: top; transform: scaleY(var(--progress, 1)); transition: transform var(--dur-micro) linear; }
@@ -344,18 +330,8 @@ a:hover { text-decoration-color: var(--color-accent); }
 .reveal { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
 .js .reveal:not(.is-in-view) { opacity: 0; transform: translateY(16px); }
 
-/* -- intro splash --
-   Timing: the backdrop and the last pixel both finish at SWEEP_START + SWEEP_SPAN + 350
-   (500 + 900 + 350 = 1750ms, see IntroSplash.tsx). --hero-reveal-sync below is that same
-   number, so the Hero section's own entrance (defined further down) starts right as this
-   finishes instead of having already played out underneath it. */
+/* -- intro splash -- */
 .intro-splash { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; pointer-events: none; animation: intro-overlay-out 200ms linear 1800ms forwards; }
-/* IntroSplash renders nothing once its reveal animation ends (see onAnimationEnd in
-   IntroSplash.tsx), so this hides every other top-level section for exactly as long as
-   the overlay exists — none of the real page can show through the dissolve. The fade-in
-   starts at 1750ms (the instant the dissolve finishes) and must finish before the intro
-   unmounts at 1800+200=2000ms, or the selector stops matching mid-fade and the page would
-   jump-cut to fully visible — 220ms leaves a safe 30ms margin. */
 .intro-splash ~ * { opacity: 0; animation: intro-page-in var(--dur-short) var(--ease-out) 1750ms forwards; }
 @keyframes intro-page-in { to { opacity: 1; } }
 .intro-splash__backdrop { position: absolute; inset: 0; background: var(--color-paper); animation: fade-out 1250ms var(--ease-out) 500ms forwards; }
@@ -389,9 +365,6 @@ a:hover { text-decoration-color: var(--color-accent); }
 .scroll-cat__art { display: block; width: 100%; height: auto; filter: var(--glow-accent); }
 .scroll-cat__pixel { fill: var(--color-accent); }
 .scroll-cat__pixel--eye { fill: var(--color-accent-hi); }
-/* Walks right in 3 bouncing steps, stands and turns around, walks back the same way, stands
-   and turns back — x and the step bounce move together so it only bobs while actually
-   crossing, not while stopped. */
 @keyframes cat-wander {
   0%, 8% { transform: translate(0, 0) scaleX(1); }
   13.67% { transform: translate(calc(var(--cat-wander-distance) * 1 / 6), -4px) scaleX(1); }

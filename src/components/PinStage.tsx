@@ -1,8 +1,6 @@
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { SectionHead } from './SectionHead'
 
-// The pin-stage shell shared by Experience and Formation: a section that pins full-viewport
-// while its entries step through one at a time, a timeline spine drawing behind them.
 export function PinStage({
   innerRef,
   active,

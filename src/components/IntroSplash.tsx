@@ -2,12 +2,6 @@ import { useState, type AnimationEvent, type CSSProperties } from 'react'
 
 const CURTAIN_COLUMNS = 28
 const CURTAIN_ROWS = 14
-// When the dissolve starts, how long the sweep takes to cross from the first to the last
-// column, and how much each pixel's timing is randomized within that window (0 = a clean
-// left-to-right wipe, 1 = pure noise) — this is what gives the boundary its dithered, uneven
-// edge instead of a straight line. The last pixel finishes at SWEEP_START + SWEEP_SPAN + 350
-// (the pulse's own duration) — keep that in sync with --hero-reveal-sync in page.css, which
-// times the Hero section's own entrance to start right as this finishes.
 const SWEEP_START = 500
 const SWEEP_SPAN = 900
 const NOISE = 0.7
