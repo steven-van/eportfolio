@@ -42,6 +42,9 @@ main:focus { outline: none; }
   .key--primary:hover { background: var(--color-accent-hi); border-color: var(--color-accent-hi); }
 }
 .key--primary:active { background: var(--color-accent); opacity: 0.85; transform: scale(0.97); }
+.contact-button__label { display: inline-grid; }
+.contact-button__label > * { grid-area: 1 / 1; }
+.contact-button__label > .is-hidden { visibility: hidden; }
 
 .icon { flex-shrink: 0; }
 

@@ -1,5 +1,6 @@
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
+import { ContactButton } from './ContactButton'
 import { Reveal } from './Reveal'
 import { MatrixRain } from './MatrixRain'
 import { HeroLaptopSpin } from './HeroLaptopSpin'
@@ -22,9 +23,7 @@ export function Hero() {
           </h1>
           <p className="lead type-wipe type-wipe--lead">{ui.heroLead}</p>
           <div className="hero__actions">
-            <a className="key key--primary" href={`mailto:${profile.email}`}>
-              {ui.contact}
-            </a>
+            <ContactButton />
             <a className="key" href={profile.github} target="_blank" rel="noreferrer">
               GitHub
               <svg className="icon" width="18" height="18" aria-hidden="true">
