@@ -5,7 +5,6 @@ import { Skills } from './components/Skills'
 import { Education } from './components/Education'
 import { Profile } from './components/Profile'
 import { Footer } from './components/Footer'
-import { IntroSplash } from './components/IntroSplash'
 import { ScrollCat } from './components/ScrollCat'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import { useUi } from './hooks/useUi'
@@ -17,7 +16,6 @@ function Page() {
       <a className="skip-link" href="#main-content">
         {ui.skipToContent}
       </a>
-      <IntroSplash />
       <ScrollCat />
       <Nav />
       <main id="main-content" tabIndex={-1}>
