@@ -88,7 +88,7 @@ export function MatrixRain() {
         gradient.addColorStop(0.6, `rgba(0, 0, 0, ${alpha})`)
         gradient.addColorStop(1, 'rgba(0, 0, 0, 0)')
         maskCtx.fillStyle = gradient
-        maskCtx.fillRect(0, 0, mask.width, mask.height)
+        maskCtx.fillRect(p.x - radius, p.y - radius, radius * 2, radius * 2)
       }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height)
