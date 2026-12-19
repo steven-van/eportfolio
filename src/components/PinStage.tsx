@@ -4,7 +4,6 @@ import { SectionHead } from './SectionHead'
 export function PinStage({
   innerRef,
   active,
-  progress,
   count,
   headingId,
   icon,
@@ -14,7 +13,6 @@ export function PinStage({
 }: {
   innerRef: Ref<HTMLDivElement>
   active: boolean
-  progress: number
   count: number
   headingId: string
   icon: string
@@ -35,14 +33,11 @@ export function PinStage({
         </SectionHead>
         <div className="timeline">
           <div className="timeline__spine" aria-hidden="true">
-            <span
-              className="timeline__spine-fill"
-              style={{ '--progress': active ? progress / last : 1 } as CSSProperties}
-            />
+            <span className="timeline__spine-fill" />
             {Array.from({ length: count }, (_, i) => (
               <span
                 key={i}
-                className={`timeline__dot${active && Math.round(progress) === i ? ' is-active' : ''}`}
+                className="timeline__dot"
                 style={{ '--dot-pos': i / last } as CSSProperties}
               />
             ))}
