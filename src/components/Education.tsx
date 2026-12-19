@@ -2,6 +2,7 @@ import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { useScrollStage } from '../hooks/useScrollStage'
 import { PinStage } from './PinStage'
+import { SectionCurtain } from './SectionCurtain'
 
 export function Education() {
   const { education } = useCv()
@@ -10,6 +11,7 @@ export function Education() {
 
   return (
     <section className="section" aria-labelledby="education-head">
+      <SectionCurtain />
       <div className="container">
         <PinStage
           innerRef={ref}
