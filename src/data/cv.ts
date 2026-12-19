@@ -14,7 +14,6 @@ export type Education = { degree: string; school: string; period: string }
 export type Cv = {
   profile: {
     name: string
-    role: string
     email: string
     phone: string
     phoneHref: string
@@ -33,7 +32,6 @@ export type Cv = {
 const fr: Cv = {
   profile: {
     name: 'Steven Van',
-    role: 'Développeur fullstack',
     email: 'steven-van@outlook.fr',
     phone: '06 51 55 87 33',
     phoneHref: '+33651558733',
@@ -116,7 +114,6 @@ const fr: Cv = {
 const en: Cv = {
   profile: {
     name: 'Steven Van',
-    role: 'Fullstack developer',
     email: 'steven-van@outlook.fr',
     phone: '06 51 55 87 33',
     phoneHref: '+33651558733',

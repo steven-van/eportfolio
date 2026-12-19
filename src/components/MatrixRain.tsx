@@ -19,9 +19,6 @@ function resolveCssColorRgb(varName: string): [number, number, number] {
   return [r, g, b]
 }
 
-// A static field of 1s and 0s, in the theme's accent green, revealed by a trail of
-// blobs that follows the cursor's recent path, like a streak of water, then dissolves
-// once the path ages out. Nothing falls or scrolls; only the reveal moves.
 export function MatrixRain() {
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -84,7 +81,7 @@ export function MatrixRain() {
       maskCtx.globalCompositeOperation = 'lighter'
       for (const p of trail) {
         const ageRatio = (now - p.t) / TRAIL_MAX_AGE
-        const alpha = Math.max(0, 1 - (1 - Math.pow(1 - ageRatio, 3)))
+        const alpha = Math.pow(1 - ageRatio, 3)
         const radius = BASE_RADIUS * (0.5 + 0.5 * alpha)
         const gradient = maskCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius)
         gradient.addColorStop(0, `rgba(0, 0, 0, ${alpha})`)

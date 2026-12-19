@@ -22,15 +22,12 @@ export function useScrollStage<T extends HTMLElement>(count: number) {
   return { ref, active, progress }
 }
 
-// The crossfade + drift applied to a pin-stage item at index i, centred on i === progress.
 export function stageItemStyle(active: boolean, progress: number, i: number): CSSProperties {
   if (!active) return {}
   const distance = Math.abs(progress - i)
   return { opacity: Math.max(0, 1 - distance * 1.6), transform: `translateY(${(progress - i) * 28}px)` }
 }
 
-// The one-time reveal applied to a stacked pin-stage item at index i: it rises into place
-// as the timeline reaches it, then stays put while later items stack below it.
 export function stackItemStyle(active: boolean, progress: number, i: number): CSSProperties {
   if (!active) return {}
   const t = Math.min(1, Math.max(0, progress - (i - 0.5)))
