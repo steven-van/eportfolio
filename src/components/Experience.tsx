@@ -22,13 +22,13 @@ export function Experience() {
         >
           {experiences.map((exp, i) => (
             <article className="exp-row" key={exp.company} style={stageItemStyle(active, progress, i)}>
-              <div className="exp-row__meta">
+              <div>
                 <h3>{exp.title}</h3>
                 <p className="exp-row__company">{exp.company}</p>
                 <p className="exp-row__contract">{exp.contract}</p>
                 <p className="exp-row__period num">{exp.period}</p>
               </div>
-              <div className="exp-row__body">
+              <div>
                 <ul className="exp-row__points">
                   {exp.points.map((point) => (
                     <li key={point}>{point}</li>
