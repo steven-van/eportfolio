@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useState, type CSSProperties, type MouseEvent } from 'react'
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { useReveal } from '../hooks/useReveal'
@@ -10,16 +10,16 @@ export function Skills() {
   const ui = useUi()
   const categories = Object.entries(skills)
   const [open, setOpen] = useState<string | null>(null)
-  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
 
   function openFolder(category: string, event: MouseEvent<HTMLButtonElement>) {
-    triggerRef.current = event.currentTarget
+    setTrigger(event.currentTarget)
     setOpen(category)
   }
 
   function closeModal() {
     setOpen(null)
-    triggerRef.current?.focus()
+    trigger?.focus()
   }
 
   return (
@@ -40,7 +40,7 @@ export function Skills() {
           ))}
         </ul>
       </div>
-      {open && <SkillsModal category={open} items={skills[open]} onClose={closeModal} />}
+      {open && <SkillsModal category={open} items={skills[open]} trigger={trigger} onClose={closeModal} />}
     </section>
   )
 }

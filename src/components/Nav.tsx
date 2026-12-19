@@ -1,5 +1,6 @@
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
+import { ContactButton } from './ContactButton'
 import { LangToggle } from './LangToggle'
 import { Logo } from './Logo'
 
@@ -15,9 +16,7 @@ export function Nav() {
         </a>
         <div className="nav__actions">
           <LangToggle />
-          <a className="key key--primary" href={`mailto:${profile.email}`}>
-            {ui.contact}
-          </a>
+          <ContactButton />
         </div>
       </div>
     </header>

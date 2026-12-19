@@ -2,6 +2,10 @@ import type { Lang } from '../data/cv'
 
 const ui = {
   fr: {
+    metaTitle: 'Steven Van — Développeur fullstack',
+    metaDescription: 'Steven Van, développeur fullstack React, TypeScript et Node.js. Expérience, compétences et formation.',
+    skipToContent: 'Aller au contenu',
+    contactCopied: 'Copié',
     navHome: 'accueil',
     contact: 'Contacter',
     heroHeadline: "Steven VAN",
@@ -17,6 +21,10 @@ const ui = {
     skillsClose: 'Fermer',
   },
   en: {
+    metaTitle: 'Steven Van — Fullstack Developer',
+    metaDescription: 'Steven Van, fullstack developer working with React, TypeScript and Node.js. Experience, skills and education.',
+    skipToContent: 'Skip to content',
+    contactCopied: 'Copied',
     navHome: 'home',
     contact: 'Contact',
     heroHeadline: 'Steven VAN',

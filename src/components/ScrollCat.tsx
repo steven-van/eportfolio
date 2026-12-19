@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useMotionGate } from '../hooks/useMotionGate'
 import { CAT_BITMAP } from './catBitmap'
 
@@ -9,10 +10,21 @@ const CAT_PIXELS = CAT_BITMAP.flatMap((row, y) =>
 
 export function ScrollCat() {
   const active = useMotionGate(NARROW_QUERY)
+  const [atFooter, setAtFooter] = useState(false)
+
+  useEffect(() => {
+    if (!active) return
+    const footer = document.querySelector('.footer')
+    if (!footer) return
+    const observer = new IntersectionObserver(([entry]) => setAtFooter(entry.isIntersecting), { threshold: 0 })
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [active])
+
   if (!active) return null
 
   return (
-    <div className="scroll-cat" aria-hidden="true">
+    <div className={`scroll-cat${atFooter ? ' is-hidden' : ''}`} aria-hidden="true">
       <svg className="scroll-cat__art" viewBox="0 0 11 8" shapeRendering="crispEdges">
         {CAT_PIXELS.map(({ x, y, eye }) => (
           <rect
