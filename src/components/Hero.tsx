@@ -1,7 +1,6 @@
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { ContactButton } from './ContactButton'
-import { Reveal } from './Reveal'
 import { MatrixRain } from './MatrixRain'
 import { HeroLaptopSpin } from './HeroLaptopSpin'
 
@@ -33,9 +32,9 @@ export function Hero() {
           </div>
         </div>
 
-        <Reveal as="figure" className="hero-laptop">
+        <figure className="hero-laptop">
           <HeroLaptopSpin />
-        </Reveal>
+        </figure>
       </div>
     </section>
   )

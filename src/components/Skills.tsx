@@ -3,6 +3,7 @@ import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { useReveal } from '../hooks/useReveal'
 import { SectionHead } from './SectionHead'
+import { SectionCurtain } from './SectionCurtain'
 import { SkillsModal } from './SkillsModal'
 
 export function Skills() {
@@ -24,6 +25,7 @@ export function Skills() {
 
   return (
     <section className="section section--band" aria-labelledby="skills-head">
+      <SectionCurtain />
       <div className="container">
         <SectionHead id="skills-head" icon="icon-stack">
           {ui.headingSkills}

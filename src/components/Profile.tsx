@@ -2,12 +2,14 @@ import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { Reveal } from './Reveal'
 import { SectionHead } from './SectionHead'
+import { SectionCurtain } from './SectionCurtain'
 
 export function Profile() {
   const { certifications, engagement, languages, sports } = useCv()
   const ui = useUi()
   return (
     <section className="section" aria-labelledby="profile-head">
+      <SectionCurtain />
       <div className="container">
         <SectionHead id="profile-head" icon="icon-user">
           {ui.headingProfile}
