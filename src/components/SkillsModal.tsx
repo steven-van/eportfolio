@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type AnimationEvent, type MouseEvent } from 'react'
-import { useUi } from '../hooks/useCv'
+import { useUi } from '../hooks/useUi'
 
 export function SkillsModal({
   category,

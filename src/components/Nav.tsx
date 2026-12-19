@@ -1,4 +1,5 @@
-import { useCv, useUi } from '../hooks/useCv'
+import { useCv } from '../hooks/useCv'
+import { useUi } from '../hooks/useUi'
 import { LangToggle } from './LangToggle'
 import { Logo } from './Logo'
 

@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type MouseEvent } from 'react'
-import { useCv, useUi } from '../hooks/useCv'
+import { useCv } from '../hooks/useCv'
+import { useUi } from '../hooks/useUi'
 import { useReveal } from '../hooks/useReveal'
 import { SectionHead } from './SectionHead'
 import { SkillsModal } from './SkillsModal'

@@ -1,4 +1,5 @@
-import { useCv, useUi } from '../hooks/useCv'
+import { useCv } from '../hooks/useCv'
+import { useUi } from '../hooks/useUi'
 import { Reveal } from './Reveal'
 import { MatrixRain } from './MatrixRain'
 import { HeroLaptopSpin } from './HeroLaptopSpin'
