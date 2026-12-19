@@ -1,4 +1,5 @@
-import { useCv, useUi } from '../hooks/useCv'
+import { useCv } from '../hooks/useCv'
+import { useUi } from '../hooks/useUi'
 import { useScrollStage, stackItemStyle } from '../hooks/useScrollStage'
 import { PinStage } from './PinStage'
 
