@@ -21,8 +21,8 @@ function Page() {
       <main id="main-content" tabIndex={-1}>
         <Hero />
         <Experience />
-        <Skills />
         <Education />
+        <Skills />
         <Profile />
       </main>
       <Footer />
