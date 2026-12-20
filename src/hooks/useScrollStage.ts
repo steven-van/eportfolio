@@ -22,7 +22,11 @@ export function useScrollStage<T extends HTMLElement>(count: number, mode: Scrol
 
     el.querySelectorAll<HTMLElement>('[data-stage-item]').forEach((item, i) => {
       if (mode === 'stack') {
-        const t = Math.min(1, Math.max(0, progress - (i - 0.5)))
+        // progress only spans [0, count - 1], but each item's fade window needs
+        // [i - 0.5, i + 0.5] to be reachable — rescale so the first item starts
+        // at 0 and the last item reaches 1 by the end of the scroll-through.
+        const stackProgress = progress * (count / (count - 1))
+        const t = Math.min(1, Math.max(0, stackProgress - i))
         item.style.opacity = String(t)
         item.style.transform = `translateY(${(1 - t) * 16}px)`
       } else {
