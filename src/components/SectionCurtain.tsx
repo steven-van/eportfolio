@@ -1,12 +1,14 @@
-import { useRef, useState, type CSSProperties } from 'react'
-import { useRafScroll } from '../hooks/useRafScroll'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 const CURTAIN_COLUMNS = 28
 const CURTAIN_ROWS = 14
 const TOTAL_CELLS = CURTAIN_COLUMNS * CURTAIN_ROWS
 const NOISE = 0.35
-const BAND = 0.06
-const START_VH_RATIO = 0.65
+const FRONT_DURATION_MS = 750
+const CLEAR_LAG_MS = 200
+// Fire once the section's top edge reaches 65% down the viewport - mirrors the
+// old scroll-linked trigger point via a shrunk-bottom intersection root.
+const TRIGGER_ROOT_MARGIN = '0px 0px -35% 0px'
 
 type ThresholdCell = { index: number; threshold: number }
 
@@ -36,61 +38,63 @@ function shouldShowCurtain() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-function readNavHeight() {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue('--nav-height')
-  return parseFloat(raw) || 64
-}
-
 export function SectionCurtain() {
   const ref = useRef<HTMLDivElement>(null)
   const cellRefs = useRef<(HTMLSpanElement | null)[]>([])
   const [sorted] = useState(buildSortedThresholds)
   const [show] = useState(shouldShowCurtain)
-  const [navHeight] = useState(readNavHeight)
-  const frontPtr = useRef(0)
-  const clearPtr = useRef(0)
-  const lastP = useRef(-1)
 
-  useRafScroll(() => {
+  useEffect(() => {
     const el = ref.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const start = window.innerHeight * START_VH_RATIO
-    const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-    const minReachableTop = rect.top + window.scrollY - maxScrollY
-    const end = Math.max(navHeight, minReachableTop)
-    const p = start > end ? Math.min(1, Math.max(0, (start - rect.top) / (start - end))) : 1
-    if (p === lastP.current) return
-    lastP.current = p
+    if (!el || !show) return
 
-    const frontCount = countAtOrBelow(sorted, p)
-    const clearCount = countAtOrBelow(sorted, p >= 1 ? 1 : p - BAND)
+    const frontPtr = { current: 0 }
+    const clearPtr = { current: 0 }
+    let rafId = 0
+    let startTime = 0
 
-    // Nested ranges (clear ⊆ blue ⊆ touched): growing expands the outer bound
-    // (front) before the inner bound (clear); shrinking must contract the
-    // inner bound before the outer one, or the outer shrink repaints cells
-    // the inner bound still thinks are 'clear'.
-    while (frontPtr.current < frontCount) {
-      const cell = cellRefs.current[sorted[frontPtr.current].index]
-      if (cell) cell.dataset.state = 'blue'
-      frontPtr.current++
+    function paint(elapsed: number) {
+      const frontP = Math.min(1, elapsed / FRONT_DURATION_MS)
+      const clearP = Math.min(1, Math.max(0, (elapsed - CLEAR_LAG_MS) / FRONT_DURATION_MS))
+      const frontCount = countAtOrBelow(sorted, frontP)
+      const clearCount = countAtOrBelow(sorted, clearP)
+
+      // One-shot playback: both counts only grow, so cells only ever go
+      // untouched -> blue -> clear, never back.
+      while (frontPtr.current < frontCount) {
+        const cell = cellRefs.current[sorted[frontPtr.current].index]
+        if (cell) cell.dataset.state = 'blue'
+        frontPtr.current++
+      }
+      while (clearPtr.current < clearCount) {
+        const cell = cellRefs.current[sorted[clearPtr.current].index]
+        if (cell) cell.dataset.state = 'clear'
+        clearPtr.current++
+      }
+
+      if (clearP < 1) rafId = requestAnimationFrame(step)
     }
-    while (clearPtr.current < clearCount) {
-      const cell = cellRefs.current[sorted[clearPtr.current].index]
-      if (cell) cell.dataset.state = 'clear'
-      clearPtr.current++
+
+    function step(now: number) {
+      if (!startTime) startTime = now
+      paint(now - startTime)
     }
-    while (clearPtr.current > clearCount) {
-      clearPtr.current--
-      const cell = cellRefs.current[sorted[clearPtr.current].index]
-      if (cell) cell.dataset.state = 'blue'
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        rafId = requestAnimationFrame(step)
+      },
+      { threshold: 0, rootMargin: TRIGGER_ROOT_MARGIN },
+    )
+    observer.observe(el)
+
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(rafId)
     }
-    while (frontPtr.current > frontCount) {
-      frontPtr.current--
-      const cell = cellRefs.current[sorted[frontPtr.current].index]
-      if (cell) delete cell.dataset.state
-    }
-  }, show)
+  }, [show, sorted])
 
   if (!show) return null
 
