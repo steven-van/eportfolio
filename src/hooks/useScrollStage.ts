@@ -1,8 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useMotionGate } from './useMotionGate'
-import { useRafScroll } from './useRafScroll'
 
 const NARROW_QUERY = '(max-width: 39.9375rem)'
+// Exponential smoothing time constant: scrub updates every scroll frame but approaches the
+// target over a few frames, so wheel notches read as fluid motion instead of jumps.
+const SMOOTHING_MS = 80
+const SETTLED = 0.0004
 
 export type ScrollStageOptions = {
   // Called when the active item changes; `from` is -1 on the first update.
@@ -12,7 +15,7 @@ export type ScrollStageOptions = {
 }
 
 // Drives a pinned scroll stage directly through the DOM so scrolling never triggers a React render:
-// the active step (for `onStep`, `is-active` and the timeline) and, with `scrub`, the raw progress.
+// the active step (for `onStep`, `is-active` and the timeline) and, with `scrub`, the smoothed progress.
 export function useScrollStage<T extends HTMLElement>(count: number, { onStep, scrub = false }: ScrollStageOptions = {}) {
   const ref = useRef<T>(null)
   const motionAllowed = useMotionGate(NARROW_QUERY) && count >= 2
@@ -48,31 +51,70 @@ export function useScrollStage<T extends HTMLElement>(count: number, { onStep, s
     return () => window.removeEventListener('resize', retry)
   }, [tooTall])
 
-  useRafScroll(() => {
+  useEffect(() => {
+    if (!active) return
     const el = ref.current
     if (!el) return
-    const rect = el.getBoundingClientRect()
-    const vh = window.innerHeight
-    const total = rect.height - vh
-    const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0
+    const items = el.querySelectorAll<HTMLElement>('[data-stage-item]')
+    const dots = el.querySelectorAll<HTMLElement>('.timeline__dot')
+    const spineFill = el.querySelector<HTMLElement>('.timeline__spine-fill')
+    let raf = 0
+    let current: number | null = null
+    let lastTime = 0
 
-    // Switch halfway between timeline dots, so each dot sits in the middle of its step.
-    const activeIndex = Math.round(p * (count - 1))
-    if (activeIndex !== stepRef.current) {
-      const from = stepRef.current
-      stepRef.current = activeIndex
-      onStep?.(activeIndex, from)
+    const measure = () => {
+      const rect = el.getBoundingClientRect()
+      const total = rect.height - window.innerHeight
+      return total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0
     }
 
-    el.querySelectorAll<HTMLElement>('[data-stage-item]').forEach((item, i) => {
-      item.classList.toggle('is-active', i === activeIndex)
-    })
-    el.querySelectorAll<HTMLElement>('.timeline__dot').forEach((dot, i) => {
-      dot.classList.toggle('is-active', i === activeIndex)
-    })
-    el.querySelector<HTMLElement>('.timeline__spine-fill')?.style.setProperty('--progress', String(p))
-    if (scrub) el.style.setProperty('--stage-t', p.toFixed(3))
-  }, active)
+    const apply = (p: number) => {
+      // Scrubbed scenes and step timelines both advance in equal bands, one per item.
+      const activeIndex = Math.min(count - 1, Math.floor(p * count))
+      if (activeIndex !== stepRef.current) {
+        const from = stepRef.current
+        stepRef.current = activeIndex
+        onStep?.(activeIndex, from)
+        items.forEach((item, i) => item.classList.toggle('is-active', i === activeIndex))
+        dots.forEach((dot, i) => dot.classList.toggle('is-active', i === activeIndex))
+      }
+      // The spine fill reaches each dot exactly when that step becomes active.
+      const fill = Math.min(1, (p * count) / (count - 1))
+      spineFill?.style.setProperty('--progress', fill.toFixed(4))
+      if (scrub) el.style.setProperty('--stage-t', p.toFixed(4))
+    }
+
+    const tick = (now: number) => {
+      raf = 0
+      const target = measure()
+      if (current === null) current = target
+      const dt = lastTime ? Math.min(64, now - lastTime) : 16.7
+      lastTime = now
+      const diff = target - current
+      if (Math.abs(diff) < SETTLED) {
+        current = target
+        apply(current)
+        lastTime = 0
+        return
+      }
+      current += diff * (1 - Math.exp(-dt / SMOOTHING_MS))
+      apply(current)
+      raf = requestAnimationFrame(tick)
+    }
+
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+
+    kick()
+    window.addEventListener('scroll', kick, { passive: true })
+    window.addEventListener('resize', kick)
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', kick)
+      window.removeEventListener('resize', kick)
+    }
+  }, [active, count, onStep, scrub])
 
   useEffect(() => {
     if (active) return
