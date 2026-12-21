@@ -18,7 +18,6 @@ const ui = {
     profileCertifications: 'Certifications',
     profileEngagement: 'Engagement',
     profileSports: 'Sports',
-    skillsClose: 'Fermer',
   },
   en: {
     metaTitle: 'Steven Van — Fullstack Developer',
@@ -37,7 +36,6 @@ const ui = {
     profileCertifications: 'Certifications',
     profileEngagement: 'Volunteering',
     profileSports: 'Sports',
-    skillsClose: 'Close',
   },
 } as const satisfies Record<Lang, Record<string, string>>
 
