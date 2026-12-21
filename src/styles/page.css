@@ -329,27 +329,80 @@ a:hover { text-decoration-color: var(--color-accent); }
   background: var(--color-paper-2);
   color: var(--color-accent);
   font: inherit;
-  cursor: pointer;
-  transition: background-color var(--dur-micro) steps(1), border-color var(--dur-micro) steps(1), transform var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) steps(1), border-color var(--dur-micro) steps(1);
 }
 @media (hover: hover) and (pointer: fine) {
-  .folder:hover { background: var(--color-paper-3); border-color: var(--color-accent); transform: translateY(-2px); }
+  .folder:hover { background: var(--color-paper-3); border-color: var(--color-accent); }
 }
-.folder:active { transform: scale(0.97); }
 .folder__label { font: 500 var(--text-md) var(--font-body); color: var(--color-ink); }
 .folder__count { font-size: var(--text-sm); color: var(--color-muted); }
 
-/* -- skills modal -- */
-.skills-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: var(--space-lg); background: color-mix(in oklab, var(--color-paper) 80%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
-.skills-modal.is-open { opacity: 1; }
-@media (prefers-reduced-transparency: reduce) { .skills-modal { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; } }
-.skills-modal__card { width: min(100%, 480px); max-height: min(80vh, 560px); overflow-y: auto; border: var(--rule-hair) solid var(--color-rule-2); border-top: 2px solid var(--color-accent); background: var(--color-paper-2); padding: var(--space-xl); opacity: 0; transform: translateY(12px) scale(0.98); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-.skills-modal.is-open .skills-modal__card { opacity: 1; transform: none; }
-.skills-modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); margin-bottom: var(--space-lg); }
-.skills-modal__head h3 { color: var(--color-accent); }
-.skills-modal__close { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: var(--rule-hair) solid var(--color-rule-2); background: transparent; color: var(--color-muted); font: 500 var(--text-sm) var(--font-body); padding: 0 var(--space-sm); cursor: pointer; }
-@media (hover: hover) and (pointer: fine) {
-  .skills-modal__close:hover { border-color: var(--color-accent); color: var(--color-accent); }
+/* -- skills orbit (decor) : un anneau par categorie autour d'un noyau -- */
+.skills-orbit { display: none; }
+.skills-orbit__scene { position: relative; width: 100%; height: 420px; perspective: 1200px; container-type: inline-size; }
+.skills-orbit__rig {
+  --rig-x: 64deg; --rig-z: -10deg;
+  --radius: min(320px, 44cqw);
+  position: absolute; left: 50%; top: 50%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rig-x)) rotateZ(var(--rig-z));
+}
+/* Core globe: undo the rig rotation so it sits upright, then tilt its axis a little. */
+.skills-orbit__core {
+  --globe: 84px;
+  position: absolute; width: var(--globe); height: var(--globe); margin: calc(var(--globe) / -2);
+  transform-style: preserve-3d;
+  transform: rotateZ(calc(var(--rig-z) * -1)) rotateX(calc(var(--rig-x) * -1)) rotateZ(18deg) rotateX(-14deg);
+}
+/* Flat shaded disc behind the wireframe gives the globe its volume. */
+.skills-orbit__shade {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--color-accent) 40%, var(--color-paper-3)), var(--color-paper) 72%);
+  box-shadow: 0 0 24px color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+.skills-orbit__globe { position: absolute; inset: 0; transform-style: preserve-3d; animation: skills-globe 24s linear infinite; }
+.skills-orbit__meridian, .skills-orbit__parallel { position: absolute; border: var(--rule-hair) solid color-mix(in oklab, var(--color-accent) 75%, transparent); border-radius: 50%; }
+.skills-orbit__meridian { inset: 0; transform: rotateY(var(--angle)); }
+.skills-orbit__parallel {
+  --size: calc(var(--globe) * cos(var(--lat)));
+  left: 50%; top: 50%; width: var(--size); height: var(--size); margin: calc(var(--size) / -2);
+  transform: translateY(calc(var(--globe) / -2 * sin(var(--lat)))) rotateX(90deg);
+}
+@keyframes skills-globe { to { transform: rotateY(360deg); } }
+.skills-orbit__ring {
+  --r: calc(var(--radius) * var(--scale));
+  position: absolute; transform-style: preserve-3d;
+  transform: rotateY(var(--tilt));
+}
+.skills-orbit__path { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border: var(--rule-hair) dashed var(--color-rule-2); border-radius: 50%; transition: opacity var(--dur-short) var(--ease-out); }
+.skills-orbit__spin { position: absolute; transform-style: preserve-3d; animation: skills-orbit var(--dur) linear infinite; }
+.skills-orbit__slot { position: absolute; transform-style: preserve-3d; transform: rotateZ(var(--a)) translateX(var(--r)); }
+.skills-orbit__chip { position: absolute; transform-style: preserve-3d; animation: skills-orbit var(--dur) linear infinite reverse; }
+/* Billboard: cancel every rotation above the label (slot angle, ring tilt, rig), then center it. */
+.skills-orbit__label {
+  display: block; white-space: nowrap;
+  padding: var(--space-3xs) var(--space-xs);
+  font-size: var(--text-xs); color: var(--color-ink-2);
+  background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule-2);
+  /* origin on the orbit point, so the label centers on it once the rotations are undone */
+  transform-origin: 0 0;
+  transform:
+    rotateZ(calc(var(--a) * -1)) rotateY(calc(var(--tilt) * -1))
+    rotateZ(calc(var(--rig-z) * -1)) rotateX(calc(var(--rig-x) * -1))
+    translate(-50%, -50%);
+  transition: color var(--dur-micro) steps(1), border-color var(--dur-micro) steps(1), opacity var(--dur-short) var(--ease-out);
+}
+@keyframes skills-orbit { to { transform: rotateZ(360deg); } }
+.skills-orbit__scene.is-paused :is(.skills-orbit__spin, .skills-orbit__chip, .skills-orbit__globe) { animation-play-state: paused; }
+/* dim the path and labels, not the ring: opacity on a preserve-3d element would flatten it */
+.skills-orbit__rig.has-focus .skills-orbit__ring:not(.is-focus) :is(.skills-orbit__path, .skills-orbit__label) { opacity: 0.2; }
+.skills-orbit__ring.is-focus .skills-orbit__path { border-style: solid; border-color: var(--color-accent); }
+.skills-orbit__ring.is-focus .skills-orbit__label { color: var(--color-ink); border-color: var(--color-accent); }
+@media (min-width: 40rem) {
+  .skills-orbit { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); margin-bottom: var(--space-2xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.skills-orbit__spin, .skills-orbit__chip, .skills-orbit__globe) { animation: none; }
 }
 
 /* -- formation : escalier + liste, construits pendant l'epinglage -- */
@@ -525,5 +578,5 @@ a:hover { text-decoration-color: var(--color-accent); }
 /* -- system preferences -- */
 @media (prefers-contrast: more) {
   :root { --color-muted: oklch(80% 0.04 225); --color-rule: oklch(48% 0.04 225); --color-rule-2: oklch(60% 0.05 225); }
-  .nav, .skills-modal { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .nav { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
