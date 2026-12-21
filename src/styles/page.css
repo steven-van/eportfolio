@@ -241,10 +241,10 @@ a:hover { text-decoration-color: var(--color-accent); }
 /* -- fil directeur -- */
 .timeline { position: relative; padding-left: 48px; }
 .timeline__spine { position: absolute; left: 3px; top: 10px; bottom: 10px; width: var(--rule-hair); background: var(--color-rule-2); }
-.timeline__spine-fill { position: absolute; inset: 0; background: var(--color-ink-2); transform-origin: top; transform: scaleY(var(--progress, 1)); transition: transform var(--dur-micro) linear; }
-.timeline__dot { position: absolute; left: -3px; top: calc(var(--dot-pos, 0) * 100%); width: 7px; height: 7px; background: var(--color-rule-2); outline: 3px solid var(--color-paper); transition: background-color var(--dur-micro) steps(1); }
+.timeline__spine-fill { position: absolute; inset: 0; background: var(--color-ink-2); transform-origin: top; transform: scaleY(var(--progress, 1)); will-change: transform; }
+.timeline__dot { position: absolute; left: -3px; top: calc(var(--dot-pos, 0) * 100%); width: 7px; height: 7px; background: var(--color-rule-2); outline: 3px solid var(--color-paper); transition: background-color var(--dur-short) var(--ease-out); }
 .timeline__dot.is-active { background: var(--color-accent); }
-.timeline__dot.is-active::after { content: ""; position: absolute; inset: -5px; border: var(--rule-hair) solid var(--color-accent); border-radius: 50%; opacity: 0.8; animation: dot-ring var(--dur-short) var(--ease-out) forwards; }
+.timeline__dot.is-active::after { content: ""; position: absolute; inset: -5px; border: var(--rule-hair) solid var(--color-accent); border-radius: 50%; opacity: 0.8; animation: dot-ring var(--dur-long) var(--ease-out) forwards; }
 @keyframes dot-ring { to { transform: scale(1.8); opacity: 0; } }
 
 /* -- experiences : nom de l'entreprise en voxels + plaque de detail -- */
@@ -408,16 +408,25 @@ a:hover { text-decoration-color: var(--color-accent); }
 /* -- formation : escalier + liste, construits pendant l'epinglage -- */
 /* --stage-t (0 a 1) est la progression de la scene epinglee (useScrollStage) ; chaque marche en tire sa
    propre progression --t. Hors scene epinglee (mobile, reduced-motion), --stage-t est absent : tout est en place. */
-.edu-stage { display: grid; gap: var(--gap-columns); }
-.edu-stage :is(.edu-row, .edu-slab) { --t: clamp(0, calc(var(--stage-t, 1) * var(--count) - var(--step)), 1); }
+.edu-stage { --focus-rise: 0.15; --focus-linger: 0.4; display: grid; gap: var(--gap-columns); }
+/* The blue marker comes in during the first part of its stair's rise, then lingers into the
+   next stair's rise before fading out, so consecutive steps crossfade instead of cutting.
+   Off the pinned stage --stage-t defaults to 1, so only the newest item stays lit. */
+.edu-stage :is(.edu-row, .edu-slab) {
+  --u: calc(var(--stage-t, 1) * var(--count) - var(--step));
+  --t: clamp(0, var(--u), 1);
+  --focus: min(
+    clamp(0, calc(var(--u) / var(--focus-rise)), 1),
+    clamp(0, calc((1 + var(--focus-linger) - var(--u)) / var(--focus-linger)), 1)
+  );
+}
 .edu-list { display: flex; flex-direction: column; gap: var(--space-md); }
 .edu-row {
   padding: var(--space-lg) 0 var(--space-lg) var(--space-md);
-  box-shadow: inset var(--rule-hair) 0 0 var(--color-rule);
+  box-shadow: inset var(--rule-hair) 0 0 color-mix(in oklab, var(--color-accent) calc(var(--focus) * 100%), var(--color-rule));
   opacity: var(--t);
   transform: translateY(calc((1 - var(--t)) * 16px));
 }
-.edu-row.is-current { box-shadow: inset var(--rule-hair) 0 0 var(--color-accent); }
 .edu-row__school { color: var(--color-muted); margin-top: var(--space-2xs); }
 .edu-row__period { font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-2xs); }
 
@@ -452,12 +461,15 @@ a:hover { text-decoration-color: var(--color-accent); }
 .edu-slab__face--right { left: 100%; }
 .edu-slab__face--top {
   inset: 0; display: grid; place-items: center;
-  background: var(--color-paper-3); color: var(--color-muted);
+  background: color-mix(in oklab, var(--color-accent) calc(var(--focus) * 16%), var(--color-paper-3));
+  color: color-mix(in oklab, var(--color-accent) calc(var(--focus) * 100%), var(--color-muted));
+  border-color: color-mix(in oklab, var(--color-accent) calc(var(--focus) * 100%), var(--color-rule-2));
   font: 600 var(--text-xs) var(--font-display);
   transform: translateZ(var(--slab-h));
 }
-.edu-slab.is-current .edu-slab__face--top { border-color: var(--color-accent); color: var(--color-accent); background: color-mix(in oklab, var(--color-accent) 16%, var(--color-paper-3)); }
-.edu-slab.is-current .edu-slab__face--front, .edu-slab.is-current .edu-slab__face--right { border-color: color-mix(in oklab, var(--color-accent) 60%, var(--color-rule-2)); }
+.edu-slab__face--front, .edu-slab__face--right {
+  border-color: color-mix(in oklab, var(--color-accent) calc(var(--focus) * 60%), var(--color-rule-2));
+}
 
 /* -- profile (langues, certifications, engagement, sports) -- */
 .profile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap-columns); }

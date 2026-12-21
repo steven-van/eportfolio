@@ -17,7 +17,7 @@ function EduStairs({ items }: { items: EducationItem[] }) {
       <div className="edu-stairs__rig">
         {items.map((item, i) => (
           <div
-            className={`edu-slab${i === 0 ? ' is-current' : ''}`}
+            className="edu-slab"
             key={item.degree}
             style={{ '--step': stepOf(i, items.length) } as CSSProperties}
           >
@@ -57,7 +57,7 @@ export function Education() {
               <div className="edu-list">
                 {education.map((item, i) => (
                   <article
-                    className={`edu-row${i === 0 ? ' is-current' : ''}`}
+                    className="edu-row"
                     key={item.degree}
                     style={{ '--step': stepOf(i, count) } as CSSProperties}
                   >
