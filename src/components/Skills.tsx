@@ -1,27 +1,16 @@
-import { useState, type CSSProperties, type MouseEvent } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { useReveal } from '../hooks/useReveal'
 import { SectionHead } from './SectionHead'
 import { SectionCurtain } from './SectionCurtain'
-import { SkillsModal } from './SkillsModal'
+import { SkillsOrbit } from './SkillsOrbit'
 
 export function Skills() {
   const { skills } = useCv()
   const ui = useUi()
-  const categories = Object.entries(skills)
-  const [open, setOpen] = useState<string | null>(null)
-  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
-
-  function openFolder(category: string, event: MouseEvent<HTMLButtonElement>) {
-    setTrigger(event.currentTarget)
-    setOpen(category)
-  }
-
-  function closeModal() {
-    setOpen(null)
-    trigger?.focus()
-  }
+  // Category whose card is hovered: its orbit ring is isolated.
+  const [focused, setFocused] = useState<string | null>(null)
 
   return (
     <section className="section section--band" aria-labelledby="skills-head">
@@ -30,44 +19,59 @@ export function Skills() {
         <SectionHead id="skills-head" icon="icon-stack">
           {ui.headingSkills}
         </SectionHead>
+        <SkillsOrbit skills={skills} focused={focused} />
         <ul className="skills-folders">
-          {categories.map(([category, items], i) => (
+          {Object.entries(skills).map(([category, items], i) => (
             <SkillFolder
               key={category}
               category={category}
-              count={items.length}
+              items={items}
               index={i}
-              onOpen={(event) => openFolder(category, event)}
+              onHighlight={setFocused}
             />
           ))}
         </ul>
       </div>
-      {open && <SkillsModal category={open} items={skills[open]} trigger={trigger} onClose={closeModal} />}
     </section>
   )
 }
 
+// Legend card for one orbit ring. The orbit itself is hidden from assistive tech, so the
+// skills are also listed here for screen readers.
 function SkillFolder({
   category,
-  count,
+  items,
   index,
-  onOpen,
+  onHighlight,
 }: {
   category: string
-  count: number
+  items: string[]
   index: number
-  onOpen: (event: MouseEvent<HTMLButtonElement>) => void
+  onHighlight: (category: string | null) => void
 }) {
   const { ref, inView } = useReveal<HTMLLIElement>()
   return (
-    <li ref={ref} className={`reveal${inView ? ' is-in-view' : ''}`} style={{ '--i': index } as CSSProperties}>
-      <button type="button" className="folder" onClick={onOpen} aria-haspopup="dialog">
+    <li
+      ref={ref}
+      className={`reveal${inView ? ' is-in-view' : ''}`}
+      style={{ '--i': index } as CSSProperties}
+      onMouseEnter={() => onHighlight(category)}
+      onMouseLeave={() => onHighlight(null)}
+    >
+      <div className="folder">
         <svg className="icon" width="36" height="36" aria-hidden="true">
           <use href={`${import.meta.env.BASE_URL}icons.svg#icon-folder`} />
         </svg>
-        <span className="folder__label">{category}</span>
-        <span className="folder__count">[{count}]</span>
-      </button>
+        <h3 className="folder__label">{category}</h3>
+        <span className="folder__count" aria-hidden="true">
+          [{items.length}]
+        </span>
+        <ul className="sr-only">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
     </li>
   )
 }
