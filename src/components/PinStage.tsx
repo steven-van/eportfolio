@@ -8,7 +8,6 @@ export function PinStage({
   headingId,
   icon,
   heading,
-  stack = false,
   children,
 }: {
   innerRef: Ref<HTMLDivElement>
@@ -17,7 +16,6 @@ export function PinStage({
   headingId: string
   icon: string
   heading: string
-  stack?: boolean
   children: ReactNode
 }) {
   const last = count - 1
@@ -42,9 +40,7 @@ export function PinStage({
               />
             ))}
           </div>
-          <div className={`pin-stage__viewport pin-stage__viewport--${stack ? 'stack' : 'overlay'}`}>
-            {children}
-          </div>
+          <div className="pin-stage__viewport">{children}</div>
         </div>
       </div>
     </div>

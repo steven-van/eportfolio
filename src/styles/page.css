@@ -237,9 +237,6 @@ a:hover { text-decoration-color: var(--color-accent); }
 .pin-stage__inner { display: flex; flex-direction: column; gap: var(--space-lg); }
 .pin-stage--active .pin-stage__inner { position: sticky; top: var(--nav-height); padding-block: var(--space-xl); }
 .pin-stage__viewport { position: relative; }
-.pin-stage--active .pin-stage__viewport--overlay { display: grid; }
-.pin-stage--active .pin-stage__viewport--overlay > * { grid-area: 1 / 1; }
-.pin-stage--active .pin-stage__viewport--stack { display: flex; flex-direction: column; gap: var(--space-md); }
 
 /* -- fil directeur -- */
 .timeline { position: relative; padding-left: 48px; }
@@ -250,14 +247,73 @@ a:hover { text-decoration-color: var(--color-accent); }
 .timeline__dot.is-active::after { content: ""; position: absolute; inset: -5px; border: var(--rule-hair) solid var(--color-accent); border-radius: 50%; opacity: 0.8; animation: dot-ring var(--dur-short) var(--ease-out) forwards; }
 @keyframes dot-ring { to { transform: scale(1.8); opacity: 0; } }
 
-.exp-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); margin-top: var(--space-2xl); }
+/* -- experiences : nom de l'entreprise en voxels + plaque de detail -- */
+.exp-row {
+  margin-top: var(--space-2xl);
+  padding: var(--space-xl);
+}
 .exp-row:first-child { margin-top: 0; }
+.exp-row__body { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); }
 .exp-row__company { color: var(--color-muted); margin-top: var(--space-2xs); }
 .exp-row__contract { color: var(--color-muted); font-size: var(--text-sm); margin-top: var(--space-3xs); }
 .exp-row__period { color: var(--color-muted); font-size: var(--text-sm); margin-top: var(--space-xs); }
 .exp-row__points { margin: 0 0 var(--space-lg); padding-left: 1.1em; max-width: 68ch; }
 .exp-row__points li { margin-bottom: var(--space-xs); }
 .exp-row__points li::marker { color: var(--color-muted); content: "- "; }
+
+/* Pinned scene: voxel word and plate share one row; one plate at a time, swapped in after the voxels start moving. */
+.pin-stage--active .exp-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-columns); align-items: center; }
+.pin-stage--active .exp-stage .exp-row__body { grid-template-columns: 1fr; gap: var(--space-lg); }
+.pin-stage--active .exp-panel { display: grid; }
+.pin-stage--active .exp-panel > .exp-row {
+  grid-area: 1 / 1; margin: 0;
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+}
+.pin-stage--active .exp-panel > .exp-row.is-active { opacity: 1; transform: none; pointer-events: auto; transition-delay: 160ms; }
+
+/* The voxel word only exists in the pinned scene. */
+.exp-word { display: none; }
+.pin-stage--active .exp-word {
+  display: block; position: relative;
+  container-type: inline-size;
+  aspect-ratio: var(--word-cols) / calc(var(--word-rows) + 4);
+  perspective: 1400px;
+  filter: var(--glow-accent);
+}
+.exp-word__rig {
+  /* one grid unit: the widest name (plus margins) spans the scene width */
+  --pitch: min(19px, 100cqw / var(--word-cols));
+  --vox: calc(var(--pitch) - 2px);
+  --half: calc(var(--vox) / 2);
+  position: absolute; left: 50%; top: 50%;
+  transform-style: preserve-3d;
+  transform: rotateX(-14deg) rotateY(-12deg);
+}
+.exp-vox {
+  --x: 0; --y: 0; --z: 0; --rx: 0deg; --ry: 0deg;
+  position: absolute; left: 0; top: 0;
+  width: var(--vox); height: var(--vox);
+  margin: calc(var(--half) * -1) 0 0 calc(var(--half) * -1);
+  transform-style: preserve-3d;
+  transform:
+    translate3d(calc(var(--x) * var(--pitch)), calc(var(--y) * var(--pitch)), calc(var(--z) * var(--pitch)))
+    rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 760ms var(--ease-in-out);
+}
+.exp-vox__cube { position: absolute; inset: 0; transform-style: preserve-3d; transition-delay: inherit; }
+.exp-vox__face {
+  position: absolute; inset: 0;
+  background: var(--color-paper-3);
+  border: var(--rule-hair) solid color-mix(in oklab, var(--color-accent) 70%, var(--color-rule-2));
+  transition: opacity 420ms var(--ease-in-out);
+  transition-delay: inherit;
+}
+.exp-vox__face--front { transform: translateZ(var(--half)); background: color-mix(in oklab, var(--color-accent) 22%, var(--color-paper-3)); }
+.exp-vox__face--top { transform: rotateX(90deg) translateZ(var(--half)); background: color-mix(in oklab, var(--color-accent) 40%, var(--color-paper-3)); }
+.exp-vox__face--left { transform: rotateY(-90deg) translateZ(var(--half)); }
+.exp-vox__face--right { transform: rotateY(90deg) translateZ(var(--half)); }
+.exp-vox.is-off .exp-vox__face { opacity: 0; }
 
 /* -- skills folders -- */
 .skills-folders { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--gap-columns); list-style: none; margin: 0; padding: 0; }
@@ -454,13 +510,14 @@ a:hover { text-decoration-color: var(--color-accent); }
 }
 @media (max-width: 60rem) {
   .profile-grid { grid-template-columns: 1fr; }
-  .exp-row { grid-template-columns: 1fr; }
+  .exp-row__body { grid-template-columns: 1fr; }
   .folder { flex-basis: 100%; }
   .hero { min-height: auto; }
 }
 @media (max-width: 40rem) {
   .timeline { padding-left: 32px; }
   .timeline__spine { left: 2px; }
+  .exp-row { padding: var(--space-lg) var(--space-md); }
   .nav__actions { gap: var(--space-xs); }
   .nav__actions > .key { padding-inline: var(--space-sm); }
 }

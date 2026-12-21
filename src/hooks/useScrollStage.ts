@@ -11,17 +11,9 @@ export type ScrollStageOptions = {
   scrub?: boolean
 }
 
-// Legacy mode kept until Experience moves to its voxel scene.
-type LegacyStageMode = 'overlay'
-
 // Drives a pinned scroll stage directly through the DOM so scrolling never triggers a React render:
 // the active step (for `onStep`, `is-active` and the timeline) and, with `scrub`, the raw progress.
-export function useScrollStage<T extends HTMLElement>(
-  count: number,
-  options: ScrollStageOptions | LegacyStageMode = {},
-) {
-  const legacyOverlay = typeof options === 'string'
-  const { onStep, scrub = false } = typeof options === 'string' ? {} : options
+export function useScrollStage<T extends HTMLElement>(count: number, { onStep, scrub = false }: ScrollStageOptions = {}) {
   const ref = useRef<T>(null)
   const motionAllowed = useMotionGate(NARROW_QUERY) && count >= 2
   const [tooTall, setTooTall] = useState(false)
@@ -72,18 +64,9 @@ export function useScrollStage<T extends HTMLElement>(
       onStep?.(activeIndex, from)
     }
 
-    if (legacyOverlay) {
-      const progress = p * (count - 1)
-      el.querySelectorAll<HTMLElement>('[data-stage-item]').forEach((item, i) => {
-        const distance = Math.abs(progress - i)
-        item.style.opacity = String(Math.max(0, 1 - distance * 1.6))
-        item.style.transform = `translateY(${(progress - i) * 28}px)`
-      })
-    } else {
-      el.querySelectorAll<HTMLElement>('[data-stage-item]').forEach((item, i) => {
-        item.classList.toggle('is-active', i === activeIndex)
-      })
-    }
+    el.querySelectorAll<HTMLElement>('[data-stage-item]').forEach((item, i) => {
+      item.classList.toggle('is-active', i === activeIndex)
+    })
     el.querySelectorAll<HTMLElement>('.timeline__dot').forEach((dot, i) => {
       dot.classList.toggle('is-active', i === activeIndex)
     })
@@ -96,11 +79,7 @@ export function useScrollStage<T extends HTMLElement>(
     stepRef.current = -1
     const el = ref.current
     if (!el) return
-    el.querySelectorAll<HTMLElement>('[data-stage-item]').forEach((item) => {
-      item.style.opacity = ''
-      item.style.transform = ''
-      item.classList.remove('is-active')
-    })
+    el.querySelectorAll<HTMLElement>('[data-stage-item]').forEach((item) => item.classList.remove('is-active'))
     el.querySelectorAll<HTMLElement>('.timeline__dot').forEach((dot) => dot.classList.remove('is-active'))
     el.querySelector<HTMLElement>('.timeline__spine-fill')?.style.removeProperty('--progress')
     el.style.removeProperty('--stage-t')
