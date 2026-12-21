@@ -9,7 +9,8 @@ export type Experience = {
   stack: string[]
 }
 
-export type Education = { degree: string; school: string; period: string }
+// `tag` is the short label printed on the education staircase slab.
+export type Education = { degree: string; school: string; period: string; tag: string }
 
 export type Cv = {
   profile: {
@@ -97,9 +98,9 @@ const fr: Cv = {
     'Outils, concepts': ['SQL', 'NoSQL', 'ORM', 'Git', 'Docker', 'UML', 'MVC', 'Scrum', 'Atomic Design', 'API REST'],
   },
   education: [
-    { degree: "Diplôme d'ingénieur – Logiciels et systèmes d'information", school: 'EFREI Paris – Panthéon-Assas Université', period: '2022 – 2025' },
-    { degree: 'DUT Informatique', school: 'IUT de Paris – Rives de Seine – Université Paris Cité', period: '2019 – 2021' },
-    { degree: 'Baccalauréat scientifique – mention bien', school: 'Lycée Le Corbusier', period: '2016 – 2019' },
+    { degree: "Diplôme d'ingénieur – Logiciels et systèmes d'information", school: 'EFREI Paris – Panthéon-Assas Université', period: '2022 – 2025', tag: 'ING' },
+    { degree: 'DUT Informatique', school: 'IUT de Paris – Rives de Seine – Université Paris Cité', period: '2019 – 2021', tag: 'DUT' },
+    { degree: 'Baccalauréat scientifique – mention bien', school: 'Lycée Le Corbusier', period: '2016 – 2019', tag: 'BAC' },
   ],
   languages: [
     { label: 'Français', detail: 'langue maternelle' },
@@ -179,9 +180,9 @@ const en: Cv = {
     'Tools, concepts': ['SQL', 'NoSQL', 'ORM', 'Git', 'Docker', 'UML', 'MVC', 'Scrum', 'Atomic Design', 'REST API'],
   },
   education: [
-    { degree: 'Engineering degree – Software and information systems', school: 'EFREI Paris – Panthéon-Assas Université', period: '2022 – 2025' },
-    { degree: 'Computer Science degree (DUT)', school: 'IUT de Paris – Rives de Seine – Université Paris Cité', period: '2019 – 2021' },
-    { degree: 'Science Baccalaureate – with honors', school: 'Lycée Le Corbusier', period: '2016 – 2019' },
+    { degree: 'Engineering degree – Software and information systems', school: 'EFREI Paris – Panthéon-Assas Université', period: '2022 – 2025', tag: 'ENG' },
+    { degree: 'Computer Science degree (DUT)', school: 'IUT de Paris – Rives de Seine – Université Paris Cité', period: '2019 – 2021', tag: 'DUT' },
+    { degree: 'Science Baccalaureate – with honors', school: 'Lycée Le Corbusier', period: '2016 – 2019', tag: 'BAC' },
   ],
   languages: [
     { label: 'French', detail: 'native language' },
