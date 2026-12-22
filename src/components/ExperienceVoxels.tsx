@@ -1,4 +1,5 @@
 import type { CSSProperties, Ref } from 'react'
+import { Voxel } from './Voxel'
 import { WORD_ROWS } from './voxelFont'
 
 // Margin, in grid units, kept around the widest word so the perspective never clips it.
@@ -23,14 +24,7 @@ export function ExperienceVoxels({
     >
       <div className="exp-word__rig">
         {Array.from({ length: poolSize }, (_, i) => (
-          <span key={i} className="exp-vox is-off">
-            <span className="exp-vox__cube">
-              <span className="exp-vox__face exp-vox__face--front" />
-              <span className="exp-vox__face exp-vox__face--top" />
-              <span className="exp-vox__face exp-vox__face--left" />
-              <span className="exp-vox__face exp-vox__face--right" />
-            </span>
-          </span>
+          <Voxel key={i} className="is-off" />
         ))}
       </div>
     </div>
