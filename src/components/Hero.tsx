@@ -1,7 +1,6 @@
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { ContactButton } from './ContactButton'
-import { MatrixRain } from './MatrixRain'
 import { HeroLaptop } from './HeroLaptop'
 
 export function Hero() {
@@ -10,7 +9,6 @@ export function Hero() {
 
   return (
     <section className="hero" id="top">
-      <MatrixRain />
       <div className="container hero__grid">
         <div className="hero__head">
           <p className="prompt" aria-hidden="true">
