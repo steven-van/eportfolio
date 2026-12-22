@@ -1,4 +1,4 @@
-// 5x7 pixel font for the Experience voxel word: 1 = voxel. Glyphs have their own width.
+// 5x7 pixel font for the voxel sculptures (Experience word, hero </>): 1 = voxel. Glyphs have their own width.
 // Two extra rows above the cap height hold accents (only É needs one).
 const CAP_ROWS = 7
 const ACCENT_ROWS = 2
@@ -23,6 +23,9 @@ const GLYPHS: Record<string, string[]> = {
   W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
   Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
   "'": ['1', '1', '0', '0', '0', '0', '0'],
+  '<': ['0001', '0010', '0100', '1000', '0100', '0010', '0001'],
+  '/': ['001', '001', '010', '010', '010', '100', '100'],
+  '>': ['1000', '0100', '0010', '0001', '0010', '0100', '1000'],
 }
 
 type VoxelCell = { x: number; y: number }

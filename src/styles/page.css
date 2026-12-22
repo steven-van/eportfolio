@@ -82,10 +82,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 }
 
 /* -- hero -- */
-.hero { position: relative; padding-top: var(--space-3xl); padding-bottom: var(--space-3xl); min-height: calc(100dvh - var(--nav-height)); display: flex; align-items: center; }
-.hero__scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.hero__scene canvas { display: block; width: 100%; height: 100%; }
-.hero > .container { position: relative; z-index: 1; }
+.hero { padding-top: var(--space-3xl); padding-bottom: var(--space-3xl); min-height: calc(100dvh - var(--nav-height)); display: flex; align-items: center; }
 .hero__grid { display: flex; flex-direction: column; gap: var(--space-2xl); }
 .hero__head { max-width: 56ch; }
 :root {
@@ -110,96 +107,74 @@ a:hover { text-decoration-color: var(--color-accent); }
 .caret { display: inline-block; width: 0.5em; height: 0.9em; background: var(--color-accent); vertical-align: -0.08em; margin-left: var(--space-3xs); opacity: 0; animation: blink 1s steps(1) calc(var(--hero-reveal-sync) + 740ms) infinite; }
 @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-/* -- hero laptop spin -- */
+/* -- hero laptop: voxels, opens on load, turns round; a click reshapes it into </> -- */
 .hero-laptop {
-  margin: 0; display: flex; align-items: center; justify-content: center; min-height: 420px;
-  perspective: 1400px;
+  margin: 0; display: flex; min-height: 420px;
   filter: var(--glow-accent);
   --rise-from: 16px;
   opacity: 0; transform: translateY(16px); animation: rise var(--hero-laptop-duration) var(--ease-out) var(--hero-laptop-delay) both;
 }
+.hero-laptop__toggle {
+  position: relative; flex: 1;
+  padding: 0; border: 0; background: none; color: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  perspective: 1400px;
+}
 .hero-laptop__rig {
   --laptop-w: clamp(260px, 34vw, 380px);
-  --px: calc(var(--laptop-w) / 16);
-  --base-depth: calc(var(--px) * 8);
-  --base-thick: calc(var(--px) * 1.1);
-  --screen-h: calc(var(--px) * 12);
-  --screen-thick: calc(var(--px) * 0.5);
-  --screen-tilt: 12deg;
-  position: relative;
-  width: var(--laptop-w);
-  height: calc(var(--base-depth) + var(--screen-h));
+  --pitch: calc(var(--laptop-w) / 12);
+  --vox: calc(var(--pitch) - 2px);
+  --half: calc(var(--vox) / 2);
+  position: absolute; left: 50%; top: 50%;
   transform-style: preserve-3d;
-  transform: translateY(3%) rotateX(-20deg);
+  transform: rotateX(-20deg);
+  /* only the button's own box takes clicks, never a voxel flying over the hero text */
+  pointer-events: none;
 }
-.hero-laptop__stage { position: absolute; inset: 0; transform-style: preserve-3d; animation: hero-laptop-spin 7s linear infinite; }
-.hero-laptop__base { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; width: var(--laptop-w); height: var(--base-thick); margin: calc(var(--base-thick) / -2) 0 0 calc(var(--laptop-w) / -2); }
-.hero-laptop__screen-pivot {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform-style: preserve-3d;
-  transform: translate3d(0, calc(-1 * var(--base-thick) / 2), calc(-1 * var(--base-depth) / 2)) rotateX(var(--screen-tilt));
+.hero-laptop__stage { position: absolute; transform-style: preserve-3d; animation: hero-laptop-spin 14s linear infinite; }
+.hero-laptop__toggle.is-paused .hero-laptop__stage { animation-play-state: paused; }
+@keyframes hero-laptop-spin { from { transform: rotateY(-30deg); } to { transform: rotateY(330deg); } }
+/* The lid's frame sits on the hinge; its voxels are placed in that frame (see HeroLaptop.tsx). */
+.hero-laptop__lid {
+  --lid-pivot: translate3d(0, calc(var(--hinge-y) * var(--pitch)), calc(var(--hinge-z) * var(--pitch)));
+  position: absolute; transform-style: preserve-3d;
+  transform: var(--lid-pivot) rotateX(var(--lid-deg));
+  animation: hero-lid-open var(--lid-ms) var(--ease-in-out) var(--lid-at) backwards;
 }
-.hero-laptop__screen {
-  position: absolute;
-  top: calc(-1 * var(--screen-h));
-  left: calc(var(--laptop-w) / -2);
-  width: var(--laptop-w);
-  height: var(--screen-h);
-  transform-style: preserve-3d;
+@keyframes hero-lid-open { from { transform: var(--lid-pivot) rotateX(-90deg); } }
+
+/* Entrance, all `backwards` so nothing holds once played: the base drops in row by row,
+   the lid fades in closed and opens, then the screen pixels light up (--d per voxel). */
+.hero-laptop__stage > .vox > .vox__cube { animation: hero-vox-drop 700ms var(--ease-out) var(--d) backwards; }
+.hero-laptop__stage > .vox .vox__face { animation: hero-vox-in var(--dur-short) var(--ease-out) var(--d) backwards; }
+.hero-laptop__lid .vox__face { animation: hero-vox-in var(--dur-short) var(--ease-out) calc(var(--lid-at) - 240ms) backwards; }
+.hero-laptop__lid [data-kind="lit"] .vox__face--front {
+  animation:
+    hero-vox-in var(--dur-short) var(--ease-out) calc(var(--lid-at) - 240ms) backwards,
+    hero-pixel-on var(--dur-micro) steps(1) var(--d) backwards;
 }
-.hero-laptop__face { position: absolute; top: 0; left: 0; backface-visibility: hidden; background: var(--color-accent); }
-.hero-laptop__face--base-front, .hero-laptop__face--base-back { width: var(--laptop-w); height: var(--base-thick); }
-.hero-laptop__face--base-front { transform: translateZ(calc(var(--base-depth) / 2)); }
-.hero-laptop__face--base-back { transform: rotateY(180deg) translateZ(calc(var(--base-depth) / 2)); }
-.hero-laptop__face--base-right, .hero-laptop__face--base-left {
-  width: var(--base-depth); height: var(--base-thick);
-  left: calc((var(--laptop-w) - var(--base-depth)) / 2);
-}
-.hero-laptop__face--base-right { transform: rotateY(90deg) translateZ(calc(var(--laptop-w) / 2)); }
-.hero-laptop__face--base-left { transform: rotateY(-90deg) translateZ(calc(var(--laptop-w) / 2)); }
-.hero-laptop__face--base-top {
-  width: var(--laptop-w); height: var(--base-depth);
-  top: calc((var(--base-thick) - var(--base-depth)) / 2);
-  transform: rotateX(90deg) translateZ(calc(var(--base-thick) / 2));
-}
-.hero-laptop__face--screen-front, .hero-laptop__face--screen-back { width: var(--laptop-w); height: var(--screen-h); }
-.hero-laptop__face--screen-front {
-  transform: translateZ(calc(var(--screen-thick) / 2));
-  background: var(--color-paper);
-  border: calc(var(--px) * 0.6) solid var(--color-accent);
-  box-shadow: inset 0 0 0 1px var(--color-accent-hi);
-  box-sizing: border-box;
-  display: flex; align-items: center; justify-content: center;
-}
-.hero-laptop__keyboard {
-  position: absolute; left: 15%; right: 15%; top: 10%; height: 45%;
-  display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8%;
-}
-.hero-laptop__key { background: color-mix(in oklab, var(--color-paper) 75%, transparent); }
-.hero-laptop__trackpad { position: absolute; left: 35%; right: 35%; bottom: 12%; height: 20%; background: color-mix(in oklab, var(--color-paper) 55%, transparent); }
-.hero-laptop__led {
-  position: absolute; top: 50%; right: calc(var(--px) * 0.5);
-  width: calc(var(--px) * 0.3); height: calc(var(--px) * 0.3);
+@keyframes hero-vox-drop { from { transform: translateY(calc(-9 * var(--pitch))); } }
+@keyframes hero-vox-in { from { opacity: 0; } }
+@keyframes hero-pixel-on { from { background-color: var(--color-paper); border-color: var(--color-rule-2); } }
+
+/* Laptop materials, dropped while the voxels form the tag. */
+.hero-laptop__toggle[aria-pressed="false"] [data-kind="key"] .vox__face--top { background: color-mix(in oklab, var(--color-accent) 12%, var(--color-paper)); }
+.hero-laptop__toggle[aria-pressed="false"] [data-kind="key-alt"] .vox__face--top { background: color-mix(in oklab, var(--color-accent) 24%, var(--color-paper)); }
+.hero-laptop__toggle[aria-pressed="false"] [data-kind="pad"] .vox__face--top { background: color-mix(in oklab, var(--color-accent) 18%, var(--color-paper-2)); }
+.hero-laptop__toggle[aria-pressed="false"] :is([data-kind="screen"], [data-kind="caret"]) .vox__face--front { background: var(--color-paper); border-color: var(--color-rule-2); }
+.hero-laptop__toggle[aria-pressed="false"] [data-kind="lit"] .vox__face--front { background: var(--color-accent-hi); border-color: var(--color-accent-hi); }
+/* The caret blinks on an overlay that keeps running in </>, so it is in step when the laptop returns.
+   Off until it boots (backwards fill), then on/off each half second. */
+.hero-laptop__lid [data-kind="caret"] .vox__face--front::after {
+  content: ''; position: absolute; inset: calc(-1 * var(--rule-hair));
   background: var(--color-accent-hi);
-  box-shadow: 0 0 calc(var(--px) * 0.25) var(--color-accent-hi);
-  transform: translateY(-50%);
+  animation: hero-caret 1s steps(1) var(--d) infinite backwards;
 }
-.hero-laptop__hinge {
-  position: absolute; top: 0; left: calc(var(--laptop-w) / -2);
-  width: var(--laptop-w); height: calc(var(--px) * 0.3);
-  margin-top: calc(var(--px) * -0.15);
-  background: var(--color-accent-hi);
-}
-.hero-laptop__face--screen-back { transform: rotateY(180deg) translateZ(calc(var(--screen-thick) / 2)); }
-.hero-laptop__face--screen-right, .hero-laptop__face--screen-left {
-  width: var(--screen-thick); height: var(--screen-h);
-  left: calc((var(--laptop-w) - var(--screen-thick)) / 2);
-}
-.hero-laptop__face--screen-right { transform: rotateY(90deg) translateZ(calc(var(--laptop-w) / 2)); }
-.hero-laptop__face--screen-left { transform: rotateY(-90deg) translateZ(calc(var(--laptop-w) / 2)); }
-@keyframes hero-laptop-spin { to { transform: rotateY(360deg); } }
+.hero-laptop__toggle[aria-pressed="true"] [data-kind="caret"] .vox__face--front::after { visibility: hidden; }
+.hero-laptop__toggle.is-paused [data-kind="caret"] .vox__face--front::after { animation-play-state: paused; }
+@keyframes hero-caret { 0% { opacity: 0; } 50% { opacity: 1; } }
+/* Once the laptop has settled, faces covered by a neighbour are not drawn (about 2 in 3). */
+.hero-laptop__toggle.is-culled .vox__face--culled { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .hero-laptop__stage { animation: none; }
 }
@@ -290,7 +265,8 @@ a:hover { text-decoration-color: var(--color-accent); }
   transform-style: preserve-3d;
   transform: rotateX(-14deg) rotateY(-12deg);
 }
-.exp-vox {
+/* -- voxel: one cube of a sculpture, placed on its rig's grid (--pitch, --vox, --half) -- */
+.vox {
   --x: 0; --y: 0; --z: 0; --rx: 0deg; --ry: 0deg;
   position: absolute; left: 0; top: 0;
   width: var(--vox); height: var(--vox);
@@ -301,19 +277,26 @@ a:hover { text-decoration-color: var(--color-accent); }
     rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform 760ms var(--ease-in-out);
 }
-.exp-vox__cube { position: absolute; inset: 0; transform-style: preserve-3d; transition-delay: inherit; }
-.exp-vox__face {
+.vox__cube { position: absolute; inset: 0; transform-style: preserve-3d; transition-delay: inherit; }
+.vox__face {
   position: absolute; inset: 0;
   background: var(--color-paper-3);
   border: var(--rule-hair) solid color-mix(in oklab, var(--color-accent) 70%, var(--color-rule-2));
-  transition: opacity 420ms var(--ease-in-out);
+  transition:
+    opacity 420ms var(--ease-in-out),
+    background-color 420ms var(--ease-in-out),
+    border-color 420ms var(--ease-in-out);
   transition-delay: inherit;
 }
-.exp-vox__face--front { transform: translateZ(var(--half)); background: color-mix(in oklab, var(--color-accent) 22%, var(--color-paper-3)); }
-.exp-vox__face--top { transform: rotateX(90deg) translateZ(var(--half)); background: color-mix(in oklab, var(--color-accent) 40%, var(--color-paper-3)); }
-.exp-vox__face--left { transform: rotateY(-90deg) translateZ(var(--half)); }
-.exp-vox__face--right { transform: rotateY(90deg) translateZ(var(--half)); }
-.exp-vox.is-off .exp-vox__face { opacity: 0; }
+.vox__face--front { transform: translateZ(var(--half)); background: color-mix(in oklab, var(--color-accent) 22%, var(--color-paper-3)); }
+.vox__face--back { transform: rotateY(180deg) translateZ(var(--half)); background: color-mix(in oklab, var(--color-accent) 22%, var(--color-paper-3)); }
+.vox__face--top { transform: rotateX(90deg) translateZ(var(--half)); background: color-mix(in oklab, var(--color-accent) 40%, var(--color-paper-3)); }
+.vox__face--bottom { transform: rotateX(-90deg) translateZ(var(--half)); background: color-mix(in oklab, var(--color-accent) 8%, var(--color-paper-3)); }
+.vox__face--left { transform: rotateY(-90deg) translateZ(var(--half)); }
+.vox__face--right { transform: rotateY(90deg) translateZ(var(--half)); }
+.vox.is-off .vox__face { opacity: 0; }
+/* Closed cubes have a face on every side, so the ones turned away can be skipped. */
+.vox--closed .vox__face { backface-visibility: hidden; }
 
 /* -- skills folders -- */
 .skills-folders { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--gap-columns); list-style: none; margin: 0; padding: 0; }
