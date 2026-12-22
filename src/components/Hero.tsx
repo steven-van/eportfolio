@@ -2,7 +2,7 @@ import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { ContactButton } from './ContactButton'
 import { MatrixRain } from './MatrixRain'
-import { HeroLaptopSpin } from './HeroLaptopSpin'
+import { HeroLaptop } from './HeroLaptop'
 
 export function Hero() {
   const { profile } = useCv()
@@ -33,7 +33,7 @@ export function Hero() {
         </div>
 
         <figure className="hero-laptop">
-          <HeroLaptopSpin />
+          <HeroLaptop />
         </figure>
       </div>
     </section>
