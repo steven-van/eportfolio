@@ -8,38 +8,12 @@ h1, h2, h3 { font-stretch: var(--stretch-display); }
 h1 { line-height: 1.12; }
 h3 { font-weight: 500; }
 .num { font-weight: 400; font-stretch: var(--stretch-display); }
-.prompt { color: var(--color-muted); font-size: var(--text-sm); margin: 0 0 var(--space-sm); }
-.prompt::before { content: "$ "; }
 
 .skip-link { position: fixed; top: var(--space-xs); left: var(--space-xs); z-index: var(--z-tooltip); padding: var(--space-xs) var(--space-md); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 500; text-decoration: none; transform: translateY(calc(-100% - var(--space-md))); }
 .skip-link:focus { transform: none; }
 main:focus { outline: none; }
 
 /* -- controls -- */
-.key {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  border: var(--rule-hair) solid var(--color-rule-2);
-  border-radius: 0;
-  padding: 0 var(--space-lg);
-  min-height: 48px;
-  background: transparent;
-  color: var(--color-ink);
-  font: 500 var(--text-md) / 1 var(--font-body);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--dur-micro) steps(1), border-color var(--dur-micro) steps(1), transform var(--dur-micro) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .key:hover { background: var(--color-paper-3); border-color: var(--color-ink-2); transform: translateY(-1px); }
-}
-.key:active { background: var(--color-paper-2); transform: scale(0.97); }
-.key--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-@media (hover: hover) and (pointer: fine) {
-  .key--primary:hover { background: var(--color-accent-hi); border-color: var(--color-accent-hi); }
-}
-.key--primary:active { background: var(--color-accent); opacity: 0.85; transform: scale(0.97); }
 .contact-button__label { display: inline-grid; }
 .contact-button__label > * { grid-area: 1 / 1; }
 .contact-button__label > .is-hidden { visibility: hidden; }
@@ -101,58 +75,68 @@ a:hover { text-decoration-color: var(--color-accent); }
 }
 
 /* -- hero -- */
-.hero { padding-top: var(--space-3xl); padding-bottom: var(--space-3xl); min-height: calc(100dvh - var(--nav-height)); display: flex; align-items: center; }
-.hero__grid { display: flex; flex-direction: column; gap: var(--space-2xl); }
+/* Phones: laptop, text, buttons, one under the other. From 60rem the laptop fills the hero
+   above the text, the buttons sit bottom right (see responsive). */
+.hero { padding-top: var(--space-xl); padding-bottom: var(--space-2xl); min-height: calc(100dvh - var(--nav-height)); display: flex; }
+.hero__grid { flex: 1; display: flex; flex-direction: column; gap: var(--space-lg); }
 .hero__head { max-width: 56ch; }
-:root {
-  --hero-laptop-delay: 60ms;
-  --hero-laptop-duration: 500ms;
-  --hero-reveal-sync: calc(var(--hero-laptop-delay) + var(--hero-laptop-duration));
-}
-.hero__head .prompt { opacity: 0; animation: rise var(--dur-short) var(--ease-out) calc(var(--hero-reveal-sync) + 0ms) both; }
-.hero__head h1 { font-size: var(--text-display-s); margin-bottom: var(--space-md); }
-.hero__actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); flex-wrap: wrap; opacity: 0; pointer-events: none; animation: hero-actions-rise var(--dur-short) var(--ease-out) calc(var(--hero-reveal-sync) + 1080ms) both; }
+/* Entrance: once the laptop has opened and lit up, the name and the lead type out (TypedText.tsx)
+   while the links rise one by one; the delays are set by Hero.tsx. */
 @keyframes rise { from { opacity: 0; transform: translateY(var(--rise-from, 10px)); } to { opacity: 1; transform: translateY(0); } }
-@keyframes hero-actions-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); pointer-events: auto; } }
+.hero__head h1 { font-size: var(--text-display-s); margin-bottom: var(--space-md); }
+/* the lead keeps its size, in the muted terminal colour */
+.hero__head .lead { color: var(--color-muted); }
+/* Icon links, as in the footer: muted, accent on hover; each a 48px target, pulled out by its
+   12px of padding so the icons line up with the text edge. */
+.hero__actions { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin: 0 0 0 -12px; padding: 0; list-style: none; }
+.hero__actions li { --rise-from: 8px; animation: rise var(--dur-short) var(--ease-out) both; }
+/* a link tabbed to before its entrance shows at once, so focus never lands on an invisible link */
+.hero__actions li:focus-within { opacity: 1 !important; transform: none !important; }
+.hero__link { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: var(--color-muted); transition: transform var(--dur-micro) var(--ease-out); }
+.hero__link:focus-visible { color: var(--color-accent); }
+.hero__link:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .hero__link:hover { color: var(--color-accent); transform: translateY(-1px); }
+}
 
-.type { display: inline-block; clip-path: inset(0 100% 0 0); }
-.type--whoami { animation: type-in 300ms steps(6, end) calc(var(--hero-reveal-sync) + 220ms) both; }
-@keyframes type-in { to { clip-path: inset(0 0 0 0); } }
+/* the part of a typed text still to come keeps its place, so the lines never reflow */
+.typed-rest { visibility: hidden; }
 
-.type-wipe { clip-path: inset(0 0 100% 0); animation: type-wipe-in var(--dur-short) var(--ease-out) calc(var(--hero-reveal-sync) + 520ms) both; }
-.type-wipe--lead { animation-duration: var(--dur-short); animation-timing-function: var(--ease-out); animation-delay: calc(var(--hero-reveal-sync) + 800ms); }
-@keyframes type-wipe-in { to { clip-path: inset(0 0 0% 0); } }
-
-.caret { display: inline-block; width: 0.5em; height: 0.9em; background: var(--color-accent); vertical-align: -0.08em; margin-left: var(--space-3xs); opacity: 0; animation: blink 1s steps(1) calc(var(--hero-reveal-sync) + 740ms) infinite; }
-@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-
-/* -- hero laptop: voxels, opens on load, turns round; a click reshapes it into </> -- */
+/* -- hero laptop: voxels, opens on load, leans toward the pointer; a click reshapes it into </> -- */
 .hero-laptop {
-  margin: 0; display: flex; min-height: 420px;
+  --laptop-w: min(78vw, 400px);
+  margin: 0; display: flex; align-items: center; justify-content: center;
+  min-height: calc(var(--laptop-w) * 0.82);
   filter: var(--glow-accent);
   --rise-from: 16px;
-  opacity: 0; transform: translateY(16px); animation: rise var(--hero-laptop-duration) var(--ease-out) var(--hero-laptop-delay) both;
+  animation: rise 500ms var(--ease-out) 60ms both;
 }
+/* The button covers the laptop only, not the whole figure. */
 .hero-laptop__toggle {
-  position: relative; flex: 1;
+  position: relative; flex: none;
+  width: calc(var(--laptop-w) * 1.1); height: calc(var(--laptop-w) * 0.82);
   padding: 0; border: 0; background: none; color: inherit;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   perspective: 1400px;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+/* lifts under the pointer, so it reads as something to click */
+@media (hover: hover) and (pointer: fine) {
+  .hero-laptop__toggle:hover { transform: translateY(-4px); }
 }
 .hero-laptop__rig {
-  --laptop-w: clamp(260px, 34vw, 380px);
-  --pitch: calc(var(--laptop-w) / 12);
+  --pitch: calc(var(--laptop-w) / var(--cols));
   --vox: calc(var(--pitch) - 2px);
   --half: calc(var(--vox) / 2);
-  position: absolute; left: 50%; top: 50%;
+  /* the lid rises above the base's centre, so the rig sits a little low to centre the whole */
+  position: absolute; left: 50%; top: calc(50% + var(--pitch) * 0.6);
   transform-style: preserve-3d;
   transform: rotateX(-20deg);
   /* only the button's own box takes clicks, never a voxel flying over the hero text */
   pointer-events: none;
 }
-.hero-laptop__stage { position: absolute; transform-style: preserve-3d; animation: hero-laptop-spin 14s linear infinite; }
-.hero-laptop__toggle.is-paused .hero-laptop__stage { animation-play-state: paused; }
-@keyframes hero-laptop-spin { from { transform: rotateY(-30deg); } to { transform: rotateY(330deg); } }
+/* The stage takes the lean toward the pointer, set by HeroLaptop.tsx. */
+.hero-laptop__stage { position: absolute; transform-style: preserve-3d; }
 /* The lid's frame sits on the hinge; its voxels are placed in that frame (see HeroLaptop.tsx). */
 .hero-laptop__lid {
   --lid-pivot: translate3d(0, calc(var(--hinge-y) * var(--pitch)), calc(var(--hinge-z) * var(--pitch)));
@@ -170,7 +154,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero-laptop__lid [data-kind="lit"] .vox__face--front {
   animation:
     hero-vox-in var(--dur-short) var(--ease-out) calc(var(--lid-at) - 240ms) backwards,
-    hero-pixel-on var(--dur-micro) steps(1) var(--d) backwards;
+    hero-pixel-on var(--pixel-ms) steps(1) var(--d) backwards;
 }
 @keyframes hero-vox-drop { from { transform: translateY(calc(-9 * var(--pitch))); } }
 @keyframes hero-vox-in { from { opacity: 0; } }
@@ -180,23 +164,10 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero-laptop__toggle[aria-pressed="false"] [data-kind="key"] .vox__face--top { background: color-mix(in oklab, var(--color-accent) 12%, var(--color-paper)); }
 .hero-laptop__toggle[aria-pressed="false"] [data-kind="key-alt"] .vox__face--top { background: color-mix(in oklab, var(--color-accent) 24%, var(--color-paper)); }
 .hero-laptop__toggle[aria-pressed="false"] [data-kind="pad"] .vox__face--top { background: color-mix(in oklab, var(--color-accent) 18%, var(--color-paper-2)); }
-.hero-laptop__toggle[aria-pressed="false"] :is([data-kind="screen"], [data-kind="caret"]) .vox__face--front { background: var(--color-paper); border-color: var(--color-rule-2); }
+.hero-laptop__toggle[aria-pressed="false"] [data-kind="screen"] .vox__face--front { background: var(--color-paper); border-color: var(--color-rule-2); }
 .hero-laptop__toggle[aria-pressed="false"] [data-kind="lit"] .vox__face--front { background: var(--color-accent-hi); border-color: var(--color-accent-hi); }
-/* The caret blinks on an overlay that keeps running in </>, so it is in step when the laptop returns.
-   Off until it boots (backwards fill), then on/off each half second. */
-.hero-laptop__lid [data-kind="caret"] .vox__face--front::after {
-  content: ''; position: absolute; inset: calc(-1 * var(--rule-hair));
-  background: var(--color-accent-hi);
-  animation: hero-caret 1s steps(1) var(--d) infinite backwards;
-}
-.hero-laptop__toggle[aria-pressed="true"] [data-kind="caret"] .vox__face--front::after { visibility: hidden; }
-.hero-laptop__toggle.is-paused [data-kind="caret"] .vox__face--front::after { animation-play-state: paused; }
-@keyframes hero-caret { 0% { opacity: 0; } 50% { opacity: 1; } }
 /* Once the laptop has settled, faces covered by a neighbour are not drawn (about 2 in 3). */
 .hero-laptop__toggle.is-culled .vox__face--culled { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) {
-  .hero-laptop__stage { animation: none; }
-}
 
 /* -- sections -- */
 .section { position: relative; padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
@@ -576,20 +547,11 @@ button.folder:active { transform: scale(0.97); }
   .nav__links { display: flex; }
   .nav__mark { justify-self: start; }
   .nav__actions { justify-self: end; }
-  .hero__grid { flex-direction: row; align-items: center; }
-  .hero__head { flex: 0 0 41.666%; }
-  :root {
-    --hero-laptop-delay: 750ms;
-    --hero-laptop-duration: 650ms;
-  }
-  .hero-laptop {
-    flex: 1; opacity: 0; transform: translateX(-44%);
-    animation:
-      hero-laptop-fade-in 350ms var(--ease-out) 60ms both,
-      hero-laptop-slide var(--hero-laptop-duration) var(--ease-out) var(--hero-laptop-delay) both;
-  }
-  @keyframes hero-laptop-fade-in { to { opacity: 1; } }
-  @keyframes hero-laptop-slide { to { transform: translateX(0); } }
+  .hero { padding-bottom: var(--space-xl); }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-lg) var(--gap-columns); }
+  .hero-laptop { --laptop-w: clamp(360px, 38vw, 580px); grid-area: 1 / 1 / 2 / -1; z-index: 0; }
+  .hero__head { grid-area: 2 / 1; align-self: end; max-width: 46ch; z-index: 1; }
+  .hero__actions { grid-area: 2 / 2; align-self: end; flex-wrap: nowrap; margin: 0 -12px 0 0; z-index: 1; }
 }
 @media (max-width: 60rem) {
   .profile-grid { grid-template-columns: 1fr; }
