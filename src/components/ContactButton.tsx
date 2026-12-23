@@ -22,17 +22,20 @@ export function ContactButton() {
       .catch(() => {})
   }
 
+  // The live region sits outside the link, so "Copié" is announced without joining the link's name.
   return (
-    <a className="key key--primary" href={`mailto:${profile.email}`} onClick={handleClick}>
-      <span className="contact-button__label">
-        <span className={copied ? 'is-hidden' : undefined}>{ui.contact}</span>
-        <span className={copied ? undefined : 'is-hidden'} aria-hidden="true">
-          {ui.contactCopied}
+    <>
+      <a className="contact-button" href={`mailto:${profile.email}`} onClick={handleClick}>
+        <span className="contact-button__label">
+          <span className={copied ? 'is-hidden' : undefined}>{ui.contact}</span>
+          <span className={copied ? undefined : 'is-hidden'} aria-hidden="true">
+            {ui.contactCopied}
+          </span>
         </span>
-      </span>
+      </a>
       <span className="sr-only" aria-live="polite">
         {copied ? ui.contactCopied : ''}
       </span>
-    </a>
+    </>
   )
 }

@@ -32,7 +32,7 @@ export function Skills() {
   }
 
   return (
-    <section className="section section--band" aria-labelledby="skills-head">
+    <section className="section section--band" id="skills" aria-labelledby="skills-head">
       <SectionCurtain />
       <div className="container">
         <SectionHead id="skills-head">

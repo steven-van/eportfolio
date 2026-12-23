@@ -40,7 +40,7 @@ export function Education() {
   const { ref, active } = useScrollStage<HTMLDivElement>(count, { scrub: true })
 
   return (
-    <section className="section" aria-labelledby="education-head">
+    <section className="section" id="education" aria-labelledby="education-head">
       <SectionCurtain />
       <div className="container">
         <div

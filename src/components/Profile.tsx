@@ -8,7 +8,7 @@ export function Profile() {
   const { certifications, engagement, languages, sports } = useCv()
   const ui = useUi()
   return (
-    <section className="section" aria-labelledby="profile-head">
+    <section className="section" id="profile" aria-labelledby="profile-head">
       <SectionCurtain />
       <div className="container">
         <SectionHead id="profile-head">
