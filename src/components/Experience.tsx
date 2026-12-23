@@ -23,7 +23,6 @@ export function Experience() {
           active={active}
           count={experiences.length}
           headingId="experience-head"
-          icon="icon-briefcase"
           heading={ui.headingExperience}
         >
           <div className="exp-stage">

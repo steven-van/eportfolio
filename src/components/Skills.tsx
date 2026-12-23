@@ -35,7 +35,7 @@ export function Skills() {
     <section className="section section--band" aria-labelledby="skills-head">
       <SectionCurtain />
       <div className="container">
-        <SectionHead id="skills-head" icon="icon-stack">
+        <SectionHead id="skills-head">
           {ui.headingSkills}
         </SectionHead>
         <SkillsOrbit skills={skills} focused={focused} />

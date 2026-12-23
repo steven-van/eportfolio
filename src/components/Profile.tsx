@@ -11,7 +11,7 @@ export function Profile() {
     <section className="section" aria-labelledby="profile-head">
       <SectionCurtain />
       <div className="container">
-        <SectionHead id="profile-head" icon="icon-user">
+        <SectionHead id="profile-head">
           {ui.headingProfile}
         </SectionHead>
         <div className="profile-grid">
