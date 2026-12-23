@@ -1,38 +1,59 @@
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
-import { ContactButton } from './ContactButton'
-import { HeroLaptop } from './HeroLaptop'
+import { ENTRANCE_MS, HeroLaptop } from './HeroLaptop'
+import { TypedText } from './TypedText'
+
+// Entrance, in ms. Nothing else moves until the laptop has finished its own entrance: then the
+// name types out, followed by the lead, while the links rise one after the other.
+const NAME_AT = ENTRANCE_MS
+const NAME_STEP = 40
+const LEAD_STEP = 10
+const PAUSE = 100
+const LINK_STAGGER = 80
 
 export function Hero() {
   const { profile } = useCv()
   const ui = useUi()
+  const links = [
+    { icon: 'icon-mail', label: ui.heroMail, href: `mailto:${profile.email}`, external: false },
+    { icon: 'icon-github', label: 'GitHub', href: profile.github, external: true },
+    { icon: 'icon-linkedin', label: 'LinkedIn', href: profile.linkedin, external: true },
+  ]
+  const leadAt = NAME_AT + [...ui.heroHeadline].length * NAME_STEP + PAUSE
 
   return (
     <section className="hero" id="top">
       <div className="container hero__grid">
-        <div className="hero__head">
-          <p className="prompt" aria-hidden="true">
-            <span className="type type--whoami">whoami</span>
-          </p>
-          <h1 className="type-wipe">
-            {ui.heroHeadline}
-            <span className="caret" aria-hidden="true" />
-          </h1>
-          <p className="lead type-wipe type-wipe--lead">{ui.heroLead}</p>
-          <div className="hero__actions">
-            <ContactButton />
-            <a className="key" href={profile.github} target="_blank" rel="noreferrer">
-              GitHub
-              <svg className="icon" width="18" height="18" aria-hidden="true">
-                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-arrow`} />
-              </svg>
-            </a>
-          </div>
+        <div className="hero-laptop">
+          <HeroLaptop />
         </div>
 
-        <figure className="hero-laptop">
-          <HeroLaptop />
-        </figure>
+        <div className="hero__head">
+          <h1 translate="no">
+            <TypedText text={ui.heroHeadline} start={NAME_AT} step={NAME_STEP} />
+          </h1>
+          <p className="lead">
+            <TypedText text={ui.heroLead} start={leadAt} step={LEAD_STEP} />
+          </p>
+        </div>
+
+        <ul className="hero__actions">
+          {links.map(({ icon, label, href, external }, i) => (
+            <li key={icon} style={{ animationDelay: `${NAME_AT + i * LINK_STAGGER}ms` }}>
+              <a
+                className="hero__link"
+                href={href}
+                aria-label={label}
+                title={label}
+                {...(external && { target: '_blank', rel: 'noreferrer' })}
+              >
+                <svg className="icon" width="24" height="24" aria-hidden="true">
+                  <use href={`${import.meta.env.BASE_URL}icons.svg#${icon}`} />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
