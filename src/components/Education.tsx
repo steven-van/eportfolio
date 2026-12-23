@@ -40,7 +40,7 @@ export function Education() {
   const { ref, active } = useScrollStage<HTMLDivElement>(count, { scrub: true })
 
   return (
-    <section className="section" aria-labelledby="education-head">
+    <section className="section" id="education" aria-labelledby="education-head">
       <SectionCurtain />
       <div className="container">
         <div
@@ -49,7 +49,7 @@ export function Education() {
           style={active ? { height: `${count * 100}vh` } : undefined}
         >
           <div className="pin-stage__inner">
-            <SectionHead id="education-head" icon="icon-grad">
+            <SectionHead id="education-head">
               {ui.headingEducation}
             </SectionHead>
             <div className="edu-stage" style={{ '--count': count } as CSSProperties}>

@@ -15,7 +15,7 @@ export function Experience() {
   const { ref, active } = useScrollStage<HTMLDivElement>(experiences.length, { onStep })
 
   return (
-    <section className="section" aria-labelledby="experience-head">
+    <section className="section" id="experience" aria-labelledby="experience-head">
       <SectionCurtain />
       <div className="container">
         <PinStage
@@ -23,7 +23,6 @@ export function Experience() {
           active={active}
           count={experiences.length}
           headingId="experience-head"
-          icon="icon-briefcase"
           heading={ui.headingExperience}
         >
           <div className="exp-stage">

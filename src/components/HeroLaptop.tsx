@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { useUi } from '../hooks/useUi'
 import {
   MORPH_MS,
@@ -10,15 +10,15 @@ import {
 import { Voxel, type VoxelFace } from './Voxel'
 import { layoutVoxelWord } from './voxelFont'
 
-// The laptop in grid units: a 12 x 7 base, and a 12 x 7 lid hinged on the back-top edge of the
+// The laptop in grid units: a 13 x 7 base, and a 13 x 7 lid hinged on the back-top edge of the
 // base. The scene is centred on the base, so that edge sits at y = 3, z = -3.
-const COLS = 12
+const COLS = 13
 const BASE_ROWS = 7
 const LID_ROWS = 7
 const HINGE = { y: 3, z: -3 }
 const LID_OPEN_DEG = 12
-// Inside the lid bezel, top row first: 1 = lit pixel, 2 = blinking caret.
-const DISPLAY = ['0000000000', '0100000000', '0010000000', '0100220000', '0000000000']
+// Inside the lid bezel (11 x 5), top row first: 1 = lit pixel. The ">_" prompt is centred: 3 columns either side.
+const DISPLAY = ['00000000000', '00010000000', '00001000000', '00010011000', '00000000000']
 const TAG_DEPTH = 4
 // Voxels the tag does not use stay close, so they never cross the hero text.
 const SCATTER: ScatterRange = [2, 6]
@@ -27,12 +27,13 @@ const SCATTER: ScatterRange = [2, 6]
 // then the screen pixels light up one by one.
 const BASE_START = 120
 const ROW_STAGGER = 50
-const LID_OPEN_AT = 880
-const LID_OPEN_MS = 1000
-const BOOT_AT = LID_OPEN_AT + LID_OPEN_MS + 100
-const BOOT_STAGGER = 70
+const LID_OPEN_AT = 760
+const LID_OPEN_MS = 600
+const BOOT_AT = LID_OPEN_AT + LID_OPEN_MS + 60
+const BOOT_STAGGER = 50
+const PIXEL_ON_MS = 120
 
-type Kind = 'key' | 'key-alt' | 'pad' | 'screen' | 'lit' | 'caret'
+type Kind = 'key' | 'key-alt' | 'pad' | 'screen' | 'lit'
 // culled: faces covered by a neighbour, or facing down (the camera looks from above).
 type Part = {
   home: VoxelTarget
@@ -59,7 +60,8 @@ const sceneToLid = ({ x, y, z = 0 }: VoxelTarget): VoxelTarget => {
 }
 
 const LIT_ORDER = DISPLAY.flatMap((row, r) => [...row].flatMap((ch, c) => (ch === '0' ? [] : [`${r},${c}`])))
-const ENTRANCE_MS = BOOT_AT + LIT_ORDER.length * BOOT_STAGGER + 120
+// When the last screen pixel is lit: the rest of the hero waits for it (see Hero.tsx).
+export const ENTRANCE_MS = BOOT_AT + (LIT_ORDER.length - 1) * BOOT_STAGGER + PIXEL_ON_MS
 
 // Faces hidden by the slab around them. Rows run back to front in the base, bottom to top in the lid.
 function culledFaces(col: number, row: number, rows: number, lid: boolean): VoxelFace[] {
@@ -77,7 +79,7 @@ function culledFaces(col: number, row: number, rows: number, lid: boolean): Voxe
 
 function baseKind(col: number, row: number): Kind | undefined {
   if (row >= 1 && row <= 3 && col >= 1 && col <= COLS - 2) return (col + row) % 2 ? 'key' : 'key-alt'
-  if (row === 5 && col >= 4 && col <= 7) return 'pad'
+  if (row === 5 && col >= 4 && col <= COLS - 5) return 'pad'
 }
 
 function buildLaptop(): Part[] {
@@ -98,8 +100,8 @@ function buildLaptop(): Part[] {
       const pixel = DISPLAY[r - 1]?.[col - 1]
       let kind: Kind | undefined
       let delay = 0
-      if (pixel === '1' || pixel === '2') {
-        kind = pixel === '1' ? 'lit' : 'caret'
+      if (pixel === '1') {
+        kind = 'lit'
         delay = BOOT_AT + LIT_ORDER.indexOf(`${r - 1},${col - 1}`) * BOOT_STAGGER
       } else if (pixel === '0') {
         kind = 'screen'
@@ -140,12 +142,14 @@ const PARTS = buildLaptop()
 const BASE = PARTS.filter((p) => !p.lid)
 const LID = PARTS.filter((p) => p.lid)
 const LAYOUTS = [PARTS.map((p) => p.home), tagLayout(PARTS)]
+const RIG_STYLE = { '--cols': COLS } as CSSProperties
 const LID_STYLE = {
   '--hinge-y': HINGE.y,
   '--hinge-z': HINGE.z,
   '--lid-deg': `${LID_OPEN_DEG}deg`,
   '--lid-at': `${LID_OPEN_AT}ms`,
   '--lid-ms': `${LID_OPEN_MS}ms`,
+  '--pixel-ms': `${PIXEL_ON_MS}ms`,
 } as CSSProperties
 
 const voxelStyle = ({ home, delay }: Part) =>
@@ -162,24 +166,88 @@ function finishEntrance(scene: HTMLElement) {
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// A voxel laptop that opens on load and turns round; a click reshapes it into "</>" and back.
-// The spin pauses while the hero is off screen. Hidden faces are culled only once the laptop
-// has settled, so cubes in flight never show a missing side.
+// Lean toward the pointer, in degrees at the edge of the viewport, and the share of the gap
+// closed per 60 Hz frame (scaled to the real frame time, so 120 Hz screens ease the same).
+const LEAN_X_DEG = 5
+const LEAN_Y_DEG = 12
+const LEAN_EASE = 0.08
+const FRAME_MS = 1000 / 60
+const clamp = (v: number) => Math.min(1, Math.max(-1, v))
+
+// The laptop leans toward the pointer, on devices with a fine pointer and motion allowed.
+// The target is the pointer's offset from the laptop's centre, a viewport half being 1; it
+// returns to 0 when the pointer leaves the window or the laptop is off screen.
+function useLean(sceneRef: RefObject<HTMLElement | null>, stageRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const scene = sceneRef.current
+    const stage = stageRef.current
+    if (!scene || !stage) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || reducedMotion()) return
+
+    const pointer = { x: 0, y: 0, inside: false }
+    const target = { x: 0, y: 0 }
+    const lean = { x: 0, y: 0 }
+    let frame = 0
+    let last = 0
+    let stale = false
+    // The laptop's box is read once per frame, before the frame's write, never per pointer event.
+    const aimAtPointer = () => {
+      const rect = scene.getBoundingClientRect()
+      const onScreen = pointer.inside && rect.bottom > 0 && rect.top < window.innerHeight
+      target.x = onScreen ? clamp((pointer.x - rect.left - rect.width / 2) / (window.innerWidth / 2)) : 0
+      target.y = onScreen ? clamp((pointer.y - rect.top - rect.height / 2) / (window.innerHeight / 2)) : 0
+    }
+    const tick = (now: number) => {
+      if (stale) {
+        stale = false
+        aimAtPointer()
+      }
+      const k = 1 - (1 - LEAN_EASE) ** (Math.max(0, now - last) / FRAME_MS)
+      last = now
+      lean.x += (target.x - lean.x) * k
+      lean.y += (target.y - lean.y) * k
+      stage.style.transform = `rotateX(${(lean.y * LEAN_X_DEG).toFixed(2)}deg) rotateY(${(lean.x * LEAN_Y_DEG).toFixed(2)}deg)`
+      const moving = Math.abs(target.x - lean.x) + Math.abs(target.y - lean.y) > 0.001
+      frame = moving ? requestAnimationFrame(tick) : 0
+    }
+    const wake = () => {
+      stale = true
+      if (frame) return
+      last = performance.now()
+      frame = requestAnimationFrame(tick)
+    }
+    const onMove = (event: PointerEvent) => {
+      pointer.x = event.clientX
+      pointer.y = event.clientY
+      pointer.inside = true
+      wake()
+    }
+    const onOut = (event: PointerEvent) => {
+      if (event.relatedTarget) return
+      pointer.inside = false
+      wake()
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerout', onOut)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerout', onOut)
+      cancelAnimationFrame(frame)
+    }
+  }, [sceneRef, stageRef])
+}
+
+// A voxel laptop that opens on load and leans toward the pointer; a click reshapes it into
+// "</>" and back. Hidden faces are culled only once the laptop has settled, so cubes in flight
+// never show a missing side.
 export function HeroLaptop() {
   const ui = useUi()
   const { sceneRef, onStep } = useVoxelMorph<HTMLButtonElement>(LAYOUTS, SCATTER)
+  const stageRef = useRef<HTMLSpanElement>(null)
   const [tag, setTag] = useState(false)
-  const [onScreen, setOnScreen] = useState(true)
   const [culled, setCulled] = useState(false)
   const [settleMs, setSettleMs] = useState<number | null>(() => (reducedMotion() ? 0 : ENTRANCE_MS))
-
-  useEffect(() => {
-    const scene = sceneRef.current
-    if (!scene) return
-    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting))
-    observer.observe(scene)
-    return () => observer.disconnect()
-  }, [sceneRef])
+  useLean(sceneRef, stageRef)
 
   useEffect(() => {
     if (settleMs === null) return
@@ -195,7 +263,7 @@ export function HeroLaptop() {
     onStep(tag ? 0 : 1, tag ? 1 : 0)
   }
 
-  const className = ['hero-laptop__toggle', !onScreen && 'is-paused', culled && 'is-culled'].filter(Boolean).join(' ')
+  const className = ['hero-laptop__toggle', culled && 'is-culled'].filter(Boolean).join(' ')
 
   return (
     <button
@@ -206,8 +274,8 @@ export function HeroLaptop() {
       aria-label={ui.heroLaptopMorph}
       onClick={toggle}
     >
-      <span className="hero-laptop__rig">
-        <span className="hero-laptop__stage">
+      <span className="hero-laptop__rig" style={RIG_STYLE}>
+        <span ref={stageRef} className="hero-laptop__stage">
           {BASE.map((part, i) => (
             <Voxel key={i} closed culled={part.culled} kind={part.kind} style={voxelStyle(part)} />
           ))}

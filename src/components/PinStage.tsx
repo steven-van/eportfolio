@@ -6,7 +6,6 @@ export function PinStage({
   active,
   count,
   headingId,
-  icon,
   heading,
   children,
 }: {
@@ -14,7 +13,6 @@ export function PinStage({
   active: boolean
   count: number
   headingId: string
-  icon: string
   heading: string
   children: ReactNode
 }) {
@@ -26,7 +24,7 @@ export function PinStage({
       style={active ? { height: `${count * 100}vh` } : undefined}
     >
       <div className="pin-stage__inner">
-        <SectionHead id={headingId} icon={icon}>
+        <SectionHead id={headingId}>
           {heading}
         </SectionHead>
         <div className="timeline">
