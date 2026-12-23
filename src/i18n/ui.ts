@@ -43,7 +43,7 @@ const ui = {
     heroLead: 'Software Engineer, EFREI Paris graduate, several professional experiences across apprenticeship, internship and consulting',
     heroLaptopMorph: 'Turn the laptop into a code tag',
     heroMail: 'Send an email',
-    headingExperience: 'Professional experiences',
+    headingExperience: 'Professional experience',
     headingSkills: 'Technical skills',
     headingEducation: 'Education',
     headingProfile: 'Profile',
