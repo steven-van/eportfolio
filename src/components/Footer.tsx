@@ -16,14 +16,6 @@ export function Footer() {
             </a>
           </li>
           <li>
-            <a href={`tel:${profile.phoneHref}`}>
-              <svg className="icon" width="24" height="24" aria-hidden="true">
-                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-phone`} />
-              </svg>
-              <span className="num">{profile.phone}</span>
-            </a>
-          </li>
-          <li>
             <a href={profile.linkedin} target="_blank" rel="noreferrer">
               <svg className="icon" width="24" height="24" aria-hidden="true">
                 <use href={`${import.meta.env.BASE_URL}icons.svg#icon-linkedin`} />

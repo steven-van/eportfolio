@@ -16,8 +16,6 @@ export type Cv = {
   profile: {
     name: string
     email: string
-    phone: string
-    phoneHref: string
     linkedin: string
     github: string
   }
@@ -34,8 +32,6 @@ const fr: Cv = {
   profile: {
     name: 'Steven Van',
     email: 'steven-van@outlook.fr',
-    phone: '06 51 55 87 33',
-    phoneHref: '+33651558733',
     linkedin: 'https://linkedin.com/in/van-steven',
     github: 'https://github.com/steven-van',
   },
@@ -116,8 +112,6 @@ const en: Cv = {
   profile: {
     name: 'Steven Van',
     email: 'steven-van@outlook.fr',
-    phone: '06 51 55 87 33',
-    phoneHref: '+33651558733',
     linkedin: 'https://linkedin.com/in/van-steven',
     github: 'https://github.com/steven-van',
   },
