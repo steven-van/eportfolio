@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { easingToken, prefersReducedMotion } from '../utils/motion'
 
 // Where one voxel sits in a shape, in grid units, in its parent's frame. rx tilts the cube itself.
 export type VoxelTarget = { x: number; y: number; z?: number; rx?: number }
@@ -62,8 +63,8 @@ export function useVoxelMorph<T extends HTMLElement>(
       const scene = sceneRef.current
       const layout = layouts[to]
       if (!scene || !layout) return
-      const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-in-out').trim()
+      const animate = !prefersReducedMotion()
+      const easing = easingToken('--ease-in-out')
 
       const box = scene.getBoundingClientRect()
       const voxels = [...scene.querySelectorAll<HTMLElement>('.vox')]

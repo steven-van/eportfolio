@@ -4,6 +4,7 @@ import { useCv } from '../hooks/useCv'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useUi } from '../hooks/useUi'
 import { useReveal } from '../hooks/useReveal'
+import { Icon } from './Icon'
 import { SectionHead } from './SectionHead'
 import { SkillsOrbit } from './SkillsOrbit'
 import { SkillsModal } from './SkillsModal'
@@ -40,9 +41,7 @@ export function Skills() {
   return (
     <section className="section section--band" id="skills" aria-labelledby="skills-head">
       <div className="container">
-        <SectionHead id="skills-head">
-          {ui.headingSkills}
-        </SectionHead>
+        <SectionHead id="skills-head">{ui.headingSkills}</SectionHead>
         <SkillsOrbit skills={skills} focused={focused} />
         <ul className="skills-folders">
           {skills.map((group, i) => (
@@ -92,9 +91,7 @@ function SkillFolder({
 }) {
   const { ref, inView } = useReveal<HTMLLIElement>()
   const icon = (
-    <svg className="icon" width="36" height="36" aria-hidden="true">
-      <use href={`${import.meta.env.BASE_URL}icons.svg#icon-folder`} />
-    </svg>
+    <Icon name="folder" size={36} />
   )
   return (
     <li

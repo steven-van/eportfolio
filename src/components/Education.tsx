@@ -3,7 +3,7 @@ import type { Education as EducationItem } from '../data/cv'
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { useScrollStage } from '../hooks/useScrollStage'
-import { SectionHead } from './SectionHead'
+import { PinStage } from './PinStage'
 
 // The list is newest-first; the staircase and the reveal build up from the oldest degree.
 // Both are scrubbed by the progress of the pinned scroll stage (`--stage-t`), see page.css.
@@ -17,7 +17,7 @@ function EduStairs({ items }: { items: EducationItem[] }) {
         {items.map((item, i) => (
           <div
             className="edu-slab"
-            key={item.degree}
+            key={item.id}
             style={{ '--step': stepOf(i, items.length) } as CSSProperties}
           >
             <span className="edu-slab__face edu-slab__face--back" />
@@ -41,33 +41,30 @@ export function Education() {
   return (
     <section className="section" id="education" aria-labelledby="education-head">
       <div className="container">
-        <div
-          ref={ref}
-          className={`pin-stage${active ? ' pin-stage--active' : ''}`}
-          style={active ? { height: `${count * 100}vh` } : undefined}
+        <PinStage
+          innerRef={ref}
+          active={active}
+          count={count}
+          headingId="education-head"
+          heading={ui.headingEducation}
         >
-          <div className="pin-stage__inner">
-            <SectionHead id="education-head">
-              {ui.headingEducation}
-            </SectionHead>
-            <div className="edu-stage" style={{ '--count': count } as CSSProperties}>
-              <EduStairs items={education} />
-              <div className="edu-list">
-                {education.map((item, i) => (
-                  <article
-                    className="edu-row"
-                    key={item.degree}
-                    style={{ '--step': stepOf(i, count) } as CSSProperties}
-                  >
-                    <h3>{item.degree}</h3>
-                    <p className="edu-row__school">{item.school}</p>
-                    <p className="edu-row__period num">{item.period}</p>
-                  </article>
-                ))}
-              </div>
+          <div className="edu-stage" style={{ '--count': count } as CSSProperties}>
+            <EduStairs items={education} />
+            <div className="edu-list">
+              {education.map((item, i) => (
+                <article
+                  className="edu-row"
+                  key={item.id}
+                  style={{ '--step': stepOf(i, count) } as CSSProperties}
+                >
+                  <h3>{item.degree}</h3>
+                  <p className="edu-row__school">{item.school}</p>
+                  <p className="edu-row__period num">{item.period}</p>
+                </article>
+              ))}
             </div>
           </div>
-        </div>
+        </PinStage>
       </div>
     </section>
   )

@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { SectionHead } from './SectionHead'
 
+// The shell of a pinned scroll scene (see useScrollStage): one viewport of scroll per step.
 export function PinStage({
   innerRef,
   active,
@@ -16,7 +17,6 @@ export function PinStage({
   heading: string
   children: ReactNode
 }) {
-  const last = count - 1
   return (
     <div
       ref={innerRef}
@@ -24,22 +24,8 @@ export function PinStage({
       style={active ? { height: `${count * 100}vh` } : undefined}
     >
       <div className="pin-stage__inner">
-        <SectionHead id={headingId}>
-          {heading}
-        </SectionHead>
-        <div className="timeline">
-          <div className="timeline__spine" aria-hidden="true">
-            <span className="timeline__spine-fill" />
-            {Array.from({ length: count }, (_, i) => (
-              <span
-                key={i}
-                className="timeline__dot"
-                style={{ '--dot-pos': i / last } as CSSProperties}
-              />
-            ))}
-          </div>
-          <div className="pin-stage__viewport">{children}</div>
-        </div>
+        <SectionHead id={headingId}>{heading}</SectionHead>
+        {children}
       </div>
     </div>
   )

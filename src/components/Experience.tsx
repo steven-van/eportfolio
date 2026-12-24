@@ -5,6 +5,7 @@ import { useScrollStage } from '../hooks/useScrollStage'
 import { useVoxelWord } from '../hooks/useVoxelWord'
 import { ExperienceVoxels } from './ExperienceVoxels'
 import { PinStage } from './PinStage'
+import { Timeline } from './Timeline'
 
 export function Experience() {
   const { experiences } = useCv()
@@ -23,35 +24,37 @@ export function Experience() {
           headingId="experience-head"
           heading={ui.headingExperience}
         >
-          <div className="exp-stage">
-            <ExperienceVoxels canvasRef={canvasRef} box={box} />
-            <div className="exp-panel">
-              {experiences.map((exp) => (
-                <article className="exp-row" data-stage-item key={exp.company}>
-                  <div className="exp-row__body">
-                    <div>
-                      <h3>{exp.title}</h3>
-                      <p className="exp-row__company">{exp.company}</p>
-                      <p className="exp-row__contract">{exp.contract}</p>
-                      <p className="exp-row__period num">{exp.period}</p>
+          <Timeline count={experiences.length}>
+            <div className="exp-stage">
+              <ExperienceVoxels canvasRef={canvasRef} box={box} />
+              <div className="exp-panel">
+                {experiences.map((exp) => (
+                  <article className="exp-row" data-stage-item key={exp.id}>
+                    <div className="exp-row__body">
+                      <div>
+                        <h3>{exp.title}</h3>
+                        <p className="exp-row__company">{exp.company}</p>
+                        <p className="exp-row__contract">{exp.contract}</p>
+                        <p className="exp-row__period num">{exp.period}</p>
+                      </div>
+                      <div>
+                        <ul className="exp-row__points">
+                          {exp.points.map((point) => (
+                            <li key={point}>{point}</li>
+                          ))}
+                        </ul>
+                        <ul className="stack">
+                          {exp.stack.map((tech) => (
+                            <li key={tech}>{tech}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
-                    <div>
-                      <ul className="exp-row__points">
-                        {exp.points.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                      <ul className="stack">
-                        {exp.stack.map((tech) => (
-                          <li key={tech}>{tech}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
+          </Timeline>
         </PinStage>
       </div>
     </section>

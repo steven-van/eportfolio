@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
-import { CURSOR_AT, ENTRANCE_MS, HeroLaptop } from './HeroLaptop'
+import { HeroLaptop } from './HeroLaptop'
+import { Icon } from './Icon'
+import { CURSOR_AT, ENTRANCE_MS } from './laptopModel'
 import { MatrixRain } from './MatrixRain'
 import { LINES_MS, RevealedLines } from './RevealedLines'
 import { TypedText } from './TypedText'
@@ -36,9 +38,9 @@ export function Hero() {
   const ui = useUi()
   const skip = useScrolled()
   const links = [
-    { icon: 'icon-mail', label: ui.heroMail, href: `mailto:${profile.email}`, external: false },
-    { icon: 'icon-github', label: 'GitHub', href: profile.github, external: true },
-    { icon: 'icon-linkedin', label: 'LinkedIn', href: profile.linkedin, external: true },
+    { icon: 'mail', label: ui.heroMail, href: `mailto:${profile.email}`, external: false },
+    { icon: 'github', label: 'GitHub', href: profile.github, external: true },
+    { icon: 'linkedin', label: 'LinkedIn', href: profile.linkedin, external: true },
   ]
   const leadAt = NAME_AT + [...ui.heroHeadline].length * NAME_STEP + PAUSE
   const linksAt = leadAt + LINES_MS - LINKS_OVERLAP
@@ -70,9 +72,7 @@ export function Hero() {
                 title={label}
                 {...(external && { target: '_blank', rel: 'noreferrer' })}
               >
-                <svg className="icon" width="24" height="24" aria-hidden="true">
-                  <use href={`${import.meta.env.BASE_URL}icons.svg#${icon}`} />
-                </svg>
+                <Icon name={icon} />
               </a>
             </li>
           ))}
