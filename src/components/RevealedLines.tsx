@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { easingToken, prefersReducedMotion, startAnimationTimer } from '../utils/motion'
 
 const LINE_MS = 280
 const LINE_STAGGER = 60
@@ -7,14 +8,12 @@ const STAGGER_TOTAL = 120
 // Time for every line to land.
 export const LINES_MS = LINE_MS + STAGGER_TOTAL
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 // Shows `text` line by line, starting `start` ms after mount. Lines are read from the layout when
 // the reveal starts, so they match the current width and font. Same contract as TypedText: screen
 // readers get the whole text at once, `skip` shows it straight away, and it ends as plain text.
 export function RevealedLines({ text, start, skip }: { text: string; start: number; skip: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const [done, setDone] = useState(reducedMotion)
+  const [done, setDone] = useState(prefersReducedMotion)
   const plain = done || skip
 
   useEffect(() => {
@@ -25,7 +24,7 @@ export function RevealedLines({ text, start, skip }: { text: string; start: numb
     function reveal(words: HTMLElement[]) {
       const tops = [...new Set(words.map((word) => word.offsetTop))]
       const stagger = Math.min(LINE_STAGGER, STAGGER_TOTAL / Math.max(1, tops.length - 1))
-      const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim()
+      const easing = easingToken('--ease-out')
       reveals = words.map((word) =>
         word.animate(
           [
@@ -38,9 +37,7 @@ export function RevealedLines({ text, start, skip }: { text: string; start: numb
       return Promise.all(reveals.map((animation) => animation.finished))
     }
 
-    // an animation without a target as the timer, to stay in step with the others (see TypedText)
-    const wait = new Animation(new KeyframeEffect(null, null, { duration: start }))
-    wait.play()
+    const wait = startAnimationTimer({ duration: start })
     wait.finished
       .then(() => reveal([...box.children] as HTMLElement[]))
       .then(() => setDone(true))

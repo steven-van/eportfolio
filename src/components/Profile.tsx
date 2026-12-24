@@ -8,9 +8,7 @@ export function Profile() {
   return (
     <section className="section" id="profile" aria-labelledby="profile-head">
       <div className="container">
-        <SectionHead id="profile-head">
-          {ui.headingProfile}
-        </SectionHead>
+        <SectionHead id="profile-head">{ui.headingProfile}</SectionHead>
         <div className="profile-grid">
           <div className="profile-card">
             <h3>{ui.profileLanguages}</h3>

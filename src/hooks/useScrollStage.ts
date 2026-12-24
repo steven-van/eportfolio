@@ -7,7 +7,7 @@ const NARROW_QUERY = '(max-width: 39.9375rem)'
 const SMOOTHING_MS = 80
 const SETTLED = 0.0004
 
-export type ScrollStageOptions = {
+type ScrollStageOptions = {
   // Called when the active item changes; `from` is -1 on the first update.
   onStep?: (to: number, from: number) => void
   // Also publish the scroll progress (0 to 1) as `--stage-t` on the stage, for CSS to scrub with.

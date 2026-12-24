@@ -1,23 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { hasFinePointer, prefersReducedMotion } from '../utils/motion'
 
 const CHARS = '01'
 const FONT_SIZE = 16
 const BASE_RADIUS = 90
 const TRAIL_MAX_AGE = 450
 const TRAIL_MAX_POINTS = 40
-
-// Resolves a CSS custom property (any valid CSS colour, oklch included) to RGB
-// by letting the browser's own Canvas2D parser do the conversion, instead of hardcoding a hex.
-function resolveCssColorRgb(varName: string): [number, number, number] {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(varName).trim()
-  const probe = document.createElement('canvas')
-  probe.width = probe.height = 1
-  const ctx = probe.getContext('2d')!
-  ctx.fillStyle = value
-  ctx.fillRect(0, 0, 1, 1)
-  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
-  return [r, g, b]
-}
 
 // The rain follows the pointer from `start` ms after mount, once the hero's entrance is over.
 export function MatrixRain({ start }: { start: number }) {
@@ -27,8 +15,7 @@ export function MatrixRain({ start }: { start: number }) {
     const container = containerRef.current
     const hero = container?.parentElement
     if (!container || !hero) return
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!hasFinePointer() || prefersReducedMotion()) return
 
     const canvas = document.createElement('canvas')
     container.appendChild(canvas)
@@ -38,14 +25,13 @@ export function MatrixRain({ start }: { start: number }) {
     const mask = document.createElement('canvas')
     const maskCtx = mask.getContext('2d')!
 
-    const [r, g, b] = resolveCssColorRgb('--color-accent')
-    const fontFamily = getComputedStyle(document.body).fontFamily
+    const { color, fontFamily } = getComputedStyle(container)
 
     const paintBuffer = () => {
       buffer.width = canvas.width
       buffer.height = canvas.height
       bufferCtx.font = `${FONT_SIZE}px ${fontFamily}`
-      bufferCtx.fillStyle = `rgb(${r}, ${g}, ${b})`
+      bufferCtx.fillStyle = color
       const cols = Math.ceil(buffer.width / FONT_SIZE)
       const rows = Math.ceil(buffer.height / FONT_SIZE)
       for (let row = 0; row < rows; row++) {

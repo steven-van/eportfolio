@@ -1,4 +1,5 @@
 import { useCv } from '../hooks/useCv'
+import { Icon } from './Icon'
 
 export function Footer() {
   const { profile } = useCv()
@@ -9,25 +10,19 @@ export function Footer() {
         <ul className="footer__contacts">
           <li>
             <a href={`mailto:${profile.email}`}>
-              <svg className="icon" width="24" height="24" aria-hidden="true">
-                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-mail`} />
-              </svg>
+              <Icon name="mail" />
               {profile.email}
             </a>
           </li>
           <li>
             <a href={profile.linkedin} target="_blank" rel="noreferrer">
-              <svg className="icon" width="24" height="24" aria-hidden="true">
-                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-linkedin`} />
-              </svg>
+              <Icon name="linkedin" />
               LinkedIn
             </a>
           </li>
           <li>
             <a href={profile.github} target="_blank" rel="noreferrer">
-              <svg className="icon" width="24" height="24" aria-hidden="true">
-                <use href={`${import.meta.env.BASE_URL}icons.svg#icon-github`} />
-              </svg>
+              <Icon name="github" />
               GitHub
             </a>
           </li>

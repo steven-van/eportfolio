@@ -30,7 +30,7 @@ const fr = {
   skillsClose: 'Fermer',
 }
 
-export type Ui = { [K in keyof typeof fr]: string }
+type Ui = { [K in keyof typeof fr]: string }
 
 const en = {
   metaTitle: 'Steven Van — Fullstack Developer',

@@ -1,10 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+import { prefersReducedMotion, startAnimationTimer } from '../utils/motion'
 
 // Types `text` out, starting `start` ms after mount, one character every `step` ms.
-// The clock is an animation without a target: the browser starts it with the CSS animations of the
-// same frame, so the typing stays in step with them even when the first paint is slow.
 // Only two text runs are drawn: the typed part, and the rest kept in place but invisible, so
 // lines never reflow while it types and no per-letter animation runs. Screen readers get the
 // whole text at once; once typed it is plain text, so a language switch afterwards shows the
@@ -12,14 +9,13 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 export function TypedText({ text, start, step, skip }: { text: string; start: number; step: number; skip: boolean }) {
   const clock = useRef<Animation>(null)
   const [count, setCount] = useState(0)
-  const [done, setDone] = useState(reducedMotion)
+  const [done, setDone] = useState(prefersReducedMotion)
   const typed = done || skip
   const chars = [...text]
 
   useLayoutEffect(() => {
     if (typed) return
-    const animation = new Animation(new KeyframeEffect(null, null, { duration: 1000, iterations: Infinity }))
-    animation.play()
+    const animation = startAnimationTimer({ duration: 1000, iterations: Infinity })
     clock.current = animation
     return () => animation.cancel()
   }, [typed])

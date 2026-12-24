@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { layoutVoxelWord, WORD_ROWS } from '../components/voxelFont'
 import { drawVoxels, readVoxelPalette, type Voxel, type VoxelPalette } from '../components/voxelCanvas'
+import { prefersReducedMotion } from '../utils/motion'
 
 // Margin, in grid units, kept around the widest word so the perspective never clips it.
 const SIDE_MARGIN = 3
@@ -98,7 +99,7 @@ export function useVoxelWord(words: string[]) {
       const cells = layouts[to]
       if (!cells) return
       cancelAnimationFrame(frame.current)
-      const animate = from >= 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const animate = from >= 0 && !prefersReducedMotion()
       const flights = Array.from({ length: poolSize }, (_, i): Flight => {
         const cell = cells[i]
         return {
