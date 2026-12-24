@@ -238,20 +238,11 @@ a:hover { text-decoration-color: var(--color-accent); }
 .exp-word { display: none; }
 .pin-stage--active .exp-word {
   display: block; position: relative;
-  container-type: inline-size;
   aspect-ratio: var(--word-cols) / calc(var(--word-rows) + 4);
-  perspective: 1400px;
   filter: var(--glow-accent);
 }
-.exp-word__rig {
-  /* one grid unit: the widest name (plus margins) spans the scene width */
-  --pitch: min(19px, 100cqw / var(--word-cols));
-  --vox: calc(var(--pitch) - 2px);
-  --half: calc(var(--vox) / 2);
-  position: absolute; left: 50%; top: 50%;
-  transform-style: preserve-3d;
-  transform: rotateX(-14deg) rotateY(-12deg);
-}
+/* taller than the word, so the voxels in flight are not cut off (drawn by voxelCanvas.ts) */
+.exp-word__canvas { position: absolute; left: 0; top: calc(var(--word-bleed) * -100%); width: 100%; height: calc(100% + var(--word-bleed) * 200%); }
 /* -- voxel: one cube of a sculpture, placed on its rig's grid (--pitch, --vox, --half) -- */
 .vox {
   --x: 0; --y: 0; --z: 0; --rx: 0deg; --ry: 0deg;
@@ -269,6 +260,8 @@ a:hover { text-decoration-color: var(--color-accent); }
   position: absolute; inset: 0;
   background: var(--color-paper-3);
   border: var(--rule-hair) solid color-mix(in oklab, var(--color-accent) 70%, var(--color-rule-2));
+  /* a face on every side, so the ones turned away can be skipped */
+  backface-visibility: hidden;
   transition:
     opacity 420ms var(--ease-in-out),
     background-color 420ms var(--ease-in-out),
@@ -282,8 +275,6 @@ a:hover { text-decoration-color: var(--color-accent); }
 .vox__face--left { transform: rotateY(-90deg) translateZ(var(--half)); }
 .vox__face--right { transform: rotateY(90deg) translateZ(var(--half)); }
 .vox.is-off .vox__face { opacity: 0; }
-/* Closed cubes have a face on every side, so the ones turned away can be skipped. */
-.vox--closed .vox__face { backface-visibility: hidden; }
 
 /* -- skills folders -- */
 .skills-folders { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--gap-columns); list-style: none; margin: 0; padding: 0; }

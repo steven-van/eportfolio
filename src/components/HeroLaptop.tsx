@@ -277,11 +277,11 @@ export function HeroLaptop() {
       <span className="hero-laptop__rig" style={RIG_STYLE}>
         <span ref={stageRef} className="hero-laptop__stage">
           {BASE.map((part, i) => (
-            <Voxel key={i} closed culled={part.culled} kind={part.kind} style={voxelStyle(part)} />
+            <Voxel key={i} culled={part.culled} kind={part.kind} style={voxelStyle(part)} />
           ))}
           <span className="hero-laptop__lid" style={LID_STYLE}>
             {LID.map((part, i) => (
-              <Voxel key={i} closed culled={part.culled} kind={part.kind} style={voxelStyle(part)} />
+              <Voxel key={i} culled={part.culled} kind={part.kind} style={voxelStyle(part)} />
             ))}
           </span>
         </span>
