@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { Lang } from '../data/cv'
+import { DEFAULT_LANG, type Lang } from './lang'
 import { LanguageContext } from './languageState'
 import { getUi } from './ui'
 
@@ -7,7 +7,7 @@ const STORAGE_KEY = 'lang'
 
 function initialLang(): Lang {
   const stored = localStorage.getItem(STORAGE_KEY)
-  return stored === 'en' ? 'en' : 'fr'
+  return stored === 'en' ? 'en' : DEFAULT_LANG
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
