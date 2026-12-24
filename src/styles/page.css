@@ -549,6 +549,26 @@ button.folder:active { transform: scale(0.97); }
   .hero { padding-bottom: var(--space-2xl); }
 }
 
+/* Laptop-height windows: the pinned scenes tighten so they still fit, instead of falling back to the
+   plain list (see useScrollStage). */
+@media (min-width: 40rem) and (max-height: 58rem) {
+  .pin-stage--active .pin-stage__inner { gap: var(--space-md); padding-block: var(--space-md); }
+  .pin-stage--active .section-head { margin-bottom: 0; }
+  .pin-stage--active .section-head__rule { margin-bottom: var(--space-sm); }
+  .pin-stage--active .section-head h2 { font-size: var(--text-display-s); }
+  .pin-stage--active .exp-panel > .exp-row { padding: 0; }
+  .pin-stage--active .edu-stairs { min-height: 400px; }
+  .pin-stage--active .edu-list { gap: var(--space-xs); }
+  .pin-stage--active .edu-row { padding-block: var(--space-md); }
+}
+@media (min-width: 40rem) and (max-height: 44rem) {
+  .pin-stage--active .section-head h2 { font-size: var(--text-3xl); }
+  /* a wider text column, so the points wrap on fewer lines */
+  .pin-stage--active .exp-stage { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .pin-stage--active .exp-stage .exp-row__body { gap: var(--space-md); }
+  .pin-stage--active .exp-row__points { margin-bottom: var(--space-md); }
+}
+
 /* -- system preferences -- */
 @media (prefers-contrast: more) {
   :root { --color-muted: oklch(80% 0.04 225); --color-rule: oklch(48% 0.04 225); --color-rule-2: oklch(60% 0.05 225); }
