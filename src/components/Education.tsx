@@ -3,7 +3,6 @@ import type { Education as EducationItem } from '../data/cv'
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { useScrollStage } from '../hooks/useScrollStage'
-import { SectionCurtain } from './SectionCurtain'
 import { SectionHead } from './SectionHead'
 
 // The list is newest-first; the staircase and the reveal build up from the oldest degree.
@@ -41,7 +40,6 @@ export function Education() {
 
   return (
     <section className="section" id="education" aria-labelledby="education-head">
-      <SectionCurtain />
       <div className="container">
         <div
           ref={ref}

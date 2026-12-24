@@ -480,22 +480,6 @@ button.folder:active { transform: scale(0.97); }
 .reveal { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
 .js .reveal:not(.is-in-view) { opacity: 0; transform: translateY(16px); }
 
-/* -- section curtain -- */
-.section-curtain {
-  position: absolute;
-  inset: 0 0 auto;
-  height: min(100%, 100vh);
-  z-index: var(--z-raised);
-  display: grid;
-  grid-template-columns: repeat(var(--curtain-cols), 1fr);
-  grid-template-rows: repeat(var(--curtain-rows), 1fr);
-  pointer-events: none;
-}
-.section-curtain__px { position: relative; opacity: 1; background-color: var(--color-black); box-shadow: 0 0 0 1px var(--color-black); }
-.section-curtain__px::after { content: ''; position: absolute; inset: -1px; background-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); opacity: 0; }
-.section-curtain__px[data-state='blue']::after { opacity: 1; }
-.section-curtain__px[data-state='clear'] { opacity: 0; }
-
 /* -- scroll cat companion -- */
 .scroll-cat {
   position: fixed;

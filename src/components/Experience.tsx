@@ -5,7 +5,6 @@ import { useScrollStage } from '../hooks/useScrollStage'
 import { useVoxelWord } from '../hooks/useVoxelWord'
 import { ExperienceVoxels } from './ExperienceVoxels'
 import { PinStage } from './PinStage'
-import { SectionCurtain } from './SectionCurtain'
 
 export function Experience() {
   const { experiences } = useCv()
@@ -16,7 +15,6 @@ export function Experience() {
 
   return (
     <section className="section" id="experience" aria-labelledby="experience-head">
-      <SectionCurtain />
       <div className="container">
         <PinStage
           innerRef={ref}
