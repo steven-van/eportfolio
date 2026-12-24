@@ -1,10 +1,11 @@
-import { useState, type CSSProperties, type MouseEvent } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
+import type { SkillGroupId } from '../data/cv'
 import { useCv } from '../hooks/useCv'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useUi } from '../hooks/useUi'
 import { useReveal } from '../hooks/useReveal'
+import { Icon } from './Icon'
 import { SectionHead } from './SectionHead'
-import { SectionCurtain } from './SectionCurtain'
 import { SkillsOrbit } from './SkillsOrbit'
 import { SkillsModal } from './SkillsModal'
 
@@ -15,45 +16,45 @@ const ORBIT_QUERY = '(min-width: 40rem)'
 export function Skills() {
   const { skills } = useCv()
   const ui = useUi()
+  const skillLabels: Record<SkillGroupId, string> = {
+    frameworks: ui.skillFrameworks,
+    languages: ui.skillLanguages,
+    tools: ui.skillTools,
+  }
   // Category whose card is hovered: its orbit ring is isolated.
-  const [focused, setFocused] = useState<string | null>(null)
-  const [open, setOpen] = useState<string | null>(null)
-  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
+  const [focused, setFocused] = useState<SkillGroupId | null>(null)
+  // Category shown in the modal: it stays set while the modal fades out.
+  const [shownId, setShownId] = useState<SkillGroupId>(skills[0].id)
+  const shown = skills.find((group) => group.id === shownId) ?? skills[0]
+  const modalRef = useRef<HTMLDialogElement>(null)
   const isMobile = !useMediaQuery(ORBIT_QUERY)
 
-  function openFolder(category: string, event: MouseEvent<HTMLButtonElement>) {
-    setTrigger(event.currentTarget)
-    setOpen(category)
-  }
-
-  function closeModal() {
-    setOpen(null)
-    trigger?.focus()
+  function openFolder(id: SkillGroupId) {
+    setShownId(id)
+    modalRef.current?.showModal()
   }
 
   return (
     <section className="section section--band" id="skills" aria-labelledby="skills-head">
-      <SectionCurtain />
       <div className="container">
-        <SectionHead id="skills-head">
-          {ui.headingSkills}
-        </SectionHead>
+        <SectionHead id="skills-head">{ui.headingSkills}</SectionHead>
         <SkillsOrbit skills={skills} focused={focused} />
         <ul className="skills-folders">
-          {Object.entries(skills).map(([category, items], i) => (
+          {skills.map((group, i) => (
             <SkillFolder
-              key={category}
-              category={category}
-              items={items}
+              key={group.id}
+              id={group.id}
+              label={skillLabels[group.id]}
+              items={group.items}
               index={i}
               interactive={isMobile}
               onHighlight={setFocused}
-              onOpen={(event) => openFolder(category, event)}
+              onOpen={() => openFolder(group.id)}
             />
           ))}
         </ul>
       </div>
-      {open && <SkillsModal category={open} items={skills[open]} trigger={trigger} onClose={closeModal} />}
+      <SkillsModal ref={modalRef} category={skillLabels[shown.id]} items={shown.items} />
     </section>
   )
 }
@@ -61,38 +62,38 @@ export function Skills() {
 // Legend card for one orbit ring on wide screens; button opening the modal on narrow screens.
 // The orbit itself is hidden from assistive tech, so the skills are also listed in the card.
 function SkillFolder({
-  category,
+  id,
+  label,
   items,
   index,
   interactive,
   onHighlight,
   onOpen,
 }: {
-  category: string
+  id: SkillGroupId
+  label: string
   items: string[]
   index: number
   interactive: boolean
-  onHighlight: (category: string | null) => void
-  onOpen: (event: MouseEvent<HTMLButtonElement>) => void
+  onHighlight: (id: SkillGroupId | null) => void
+  onOpen: () => void
 }) {
   const { ref, inView } = useReveal<HTMLLIElement>()
   const icon = (
-    <svg className="icon" width="36" height="36" aria-hidden="true">
-      <use href={`${import.meta.env.BASE_URL}icons.svg#icon-folder`} />
-    </svg>
+    <Icon name="folder" size={36} />
   )
   return (
     <li
       ref={ref}
       className={`reveal${inView ? ' is-in-view' : ''}`}
       style={{ '--i': index } as CSSProperties}
-      onMouseEnter={interactive ? undefined : () => onHighlight(category)}
+      onMouseEnter={interactive ? undefined : () => onHighlight(id)}
       onMouseLeave={interactive ? undefined : () => onHighlight(null)}
     >
       {interactive ? (
         <button type="button" className="folder" onClick={onOpen} aria-haspopup="dialog">
           {icon}
-          <span className="folder__label">{category}</span>
+          <span className="folder__label">{label}</span>
           <span className="folder__count" aria-hidden="true">
             [{items.length}]
           </span>
@@ -100,7 +101,7 @@ function SkillFolder({
       ) : (
         <div className="folder">
           {icon}
-          <h3 className="folder__label">{category}</h3>
+          <h3 className="folder__label">{label}</h3>
           <span className="folder__count" aria-hidden="true">
             [{items.length}]
           </span>

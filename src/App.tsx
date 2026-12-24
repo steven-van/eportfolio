@@ -32,15 +32,18 @@ function Page() {
       <a className="skip-link" href="#main-content">
         {ui.skipToContent}
       </a>
-      <ScrollCat />
       <Nav />
-      <main ref={mainRef} id="main-content" tabIndex={-1}>
-        <Hero />
-        <Experience />
-        <Education />
-        <Skills />
-        <Profile />
-      </main>
+      {/* the cat's ground: it follows the viewport down to the end of this block, the footer's edge */}
+      <div className="page-body">
+        <main ref={mainRef} id="main-content" tabIndex={-1}>
+          <Hero />
+          <Experience />
+          <Education />
+          <Skills />
+          <Profile />
+        </main>
+        <ScrollCat />
+      </div>
       <Footer />
     </>
   )
