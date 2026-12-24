@@ -76,7 +76,10 @@ a:hover { text-decoration-color: var(--color-accent); }
 /* -- hero -- */
 /* Phones: laptop, text, buttons, one under the other. From 60rem the laptop fills the hero
    above the text, the buttons sit bottom right (see responsive). */
-.hero { padding-top: var(--space-xl); padding-bottom: var(--space-2xl); min-height: calc(100dvh - var(--nav-height)); display: flex; }
+.hero { position: relative; padding-top: var(--space-xl); padding-bottom: var(--space-2xl); min-height: calc(100dvh - var(--nav-height)); display: flex; }
+.hero__scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero__scene canvas { display: block; width: 100%; height: 100%; }
+.hero > .container { position: relative; z-index: 1; }
 .hero__grid { flex: 1; display: flex; flex-direction: column; gap: var(--space-lg); }
 .hero__head { max-width: 56ch; }
 /* Entrance: once the laptop has opened and lit up, the name and the lead type out (TypedText.tsx)

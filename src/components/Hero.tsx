@@ -1,6 +1,7 @@
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
 import { ENTRANCE_MS, HeroLaptop } from './HeroLaptop'
+import { MatrixRain } from './MatrixRain'
 import { TypedText } from './TypedText'
 
 // Entrance, in ms. Nothing else moves until the laptop has finished its own entrance: then the
@@ -23,6 +24,7 @@ export function Hero() {
 
   return (
     <section className="hero" id="top">
+      <MatrixRain />
       <div className="container hero__grid">
         <div className="hero-laptop">
           <HeroLaptop />
