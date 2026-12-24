@@ -24,7 +24,7 @@ export function Hero() {
 
   return (
     <section className="hero" id="top">
-      <MatrixRain />
+      <MatrixRain start={ENTRANCE_MS} />
       <div className="container hero__grid">
         <div className="hero-laptop">
           <HeroLaptop />

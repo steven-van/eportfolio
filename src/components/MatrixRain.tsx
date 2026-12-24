@@ -19,7 +19,8 @@ function resolveCssColorRgb(varName: string): [number, number, number] {
   return [r, g, b]
 }
 
-export function MatrixRain() {
+// The rain follows the pointer from `start` ms after mount, once the hero's entrance is over.
+export function MatrixRain({ start }: { start: number }) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -118,11 +119,14 @@ export function MatrixRain() {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
     }
 
-    hero.addEventListener('mouseenter', onMove)
-    hero.addEventListener('mousemove', onMove)
-    hero.addEventListener('mouseleave', onLeave)
+    const timer = window.setTimeout(() => {
+      hero.addEventListener('mouseenter', onMove)
+      hero.addEventListener('mousemove', onMove)
+      hero.addEventListener('mouseleave', onLeave)
+    }, start)
 
     return () => {
+      window.clearTimeout(timer)
       hero.removeEventListener('mouseenter', onMove)
       hero.removeEventListener('mousemove', onMove)
       hero.removeEventListener('mouseleave', onLeave)
@@ -130,7 +134,7 @@ export function MatrixRain() {
       observer.disconnect()
       container.removeChild(canvas)
     }
-  }, [])
+  }, [start])
 
   return <div ref={containerRef} className="hero__scene" aria-hidden="true" />
 }
