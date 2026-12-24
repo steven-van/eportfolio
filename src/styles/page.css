@@ -316,11 +316,12 @@ button.folder:active { transform: scale(0.97); }
 
 /* -- skills orbit (decor) : un anneau par categorie autour d'un noyau -- */
 .skills-orbit { display: none; }
-.skills-orbit__scene { position: relative; width: 100%; height: 420px; perspective: 1200px; container-type: inline-size; }
+.skills-orbit__scene { position: relative; width: 100%; height: 480px; perspective: 1200px; container-type: inline-size; }
 .skills-orbit__rig {
-  --rig-x: 64deg; --rig-z: -10deg;
-  --radius: min(320px, 44cqw);
-  position: absolute; left: 50%; top: 50%;
+  --rig-x: 67deg; --rig-z: -10deg;
+  --radius: min(440px, 44cqw);
+  /* above the middle: the perspective brings the near side of the rings lower */
+  position: absolute; left: 50%; top: 34%;
   transform-style: preserve-3d;
   transform: rotateX(var(--rig-x)) rotateZ(var(--rig-z));
 }
@@ -349,24 +350,22 @@ button.folder:active { transform: scale(0.97); }
 .skills-orbit__ring {
   --r: calc(var(--radius) * var(--scale));
   position: absolute; transform-style: preserve-3d;
-  transform: rotateY(var(--tilt));
 }
 .skills-orbit__path { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border: var(--rule-hair) dashed var(--color-rule-2); border-radius: 50%; transition: opacity var(--dur-short) var(--ease-out); }
 .skills-orbit__spin { position: absolute; transform-style: preserve-3d; animation: skills-orbit var(--dur) linear infinite; }
 .skills-orbit__slot { position: absolute; transform-style: preserve-3d; transform: rotateZ(var(--a)) translateX(var(--r)); }
 .skills-orbit__chip { position: absolute; transform-style: preserve-3d; animation: skills-orbit var(--dur) linear infinite reverse; }
-/* Billboard: cancel every rotation above the label (slot angle, ring tilt, rig), then center it. */
+/* Billboard: cancel every rotation above the label (slot angle, rig), then center it. */
 .skills-orbit__label {
   display: block; white-space: nowrap;
   padding: var(--space-3xs) var(--space-xs);
-  font-size: var(--text-xs); color: var(--color-ink-2);
+  font-size: var(--text-sm); color: var(--color-ink-2);
   background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule-2);
   /* origin on the orbit point, so the label centers on it once the rotations are undone */
   transform-origin: 0 0;
   transform:
-    rotateZ(calc(var(--a) * -1)) rotateY(calc(var(--tilt) * -1))
-    rotateZ(calc(var(--rig-z) * -1)) rotateX(calc(var(--rig-x) * -1))
-    translate(-50%, -50%);
+    rotateZ(calc(var(--a) * -1)) rotateZ(calc(var(--rig-z) * -1))
+    rotateX(calc(var(--rig-x) * -1)) translate(-50%, -50%);
   transition: opacity var(--dur-short) var(--ease-out);
 }
 @keyframes skills-orbit { to { transform: rotateZ(360deg); } }

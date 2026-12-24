@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { SkillGroup, SkillGroupId } from '../data/cv'
 
-// One ring per category, assigned in order: radius as a share of the largest orbit,
-// tilt out of the orbital plane, and the duration of one revolution.
+// One ring per category, assigned in order: radius as a share of the largest orbit, and the
+// duration of one revolution. The rings share one plane, spaced so their labels do not collide.
 const ORBITS = [
-  { scale: 1, tilt: 0, seconds: 70 },
-  { scale: 0.4, tilt: -12, seconds: 46 },
-  { scale: 0.7, tilt: 9, seconds: 58 },
+  { scale: 1, seconds: 70 },
+  { scale: 0.42, seconds: 46 },
+  { scale: 0.72, seconds: 58 },
 ]
 
 // Wireframe globe at the core: meridians every 30deg, parallels at these latitudes.
@@ -62,9 +62,7 @@ export function SkillsOrbit({
               <div
                 key={id}
                 className={`skills-orbit__ring${focused === id ? ' is-focus' : ''}`}
-                style={
-                  { '--scale': orbit.scale, '--tilt': `${orbit.tilt}deg`, '--dur': `${orbit.seconds}s` } as CSSProperties
-                }
+                style={{ '--scale': orbit.scale, '--dur': `${orbit.seconds}s` } as CSSProperties}
               >
                 <span className="skills-orbit__path" />
                 <div className="skills-orbit__spin">
