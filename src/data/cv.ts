@@ -25,7 +25,7 @@ export type Cv = {
   languages: { label: string; detail: string }[]
   certifications: string[]
   engagement: string
-  sports: string[]
+  interests: string[]
 }
 
 const fr: Cv = {
@@ -105,7 +105,7 @@ const fr: Cv = {
   ],
   certifications: ['TOEFL-ITP 577/677', 'TOEIC 915/990'],
   engagement: 'Mentorat avec Article 1, association française engagée pour l’égalité des chances.',
-  sports: ['Taekwondo', 'Escalade', 'Course à pied', 'Sport en salle'],
+  interests: ['Taekwondo', 'Escalade', 'Course à pied', 'Sport en salle', 'Apprentissage de langues'],
 }
 
 const en: Cv = {
@@ -185,7 +185,7 @@ const en: Cv = {
   ],
   certifications: ['TOEFL-ITP 577/677', 'TOEIC 915/990'],
   engagement: 'Mentoring with Article 1, a French association committed to equal opportunity.',
-  sports: ['Taekwondo', 'Climbing', 'Running', 'Gym workouts'],
+  interests: ['Taekwondo', 'Climbing', 'Running', 'Gym workouts', 'Language learning'],
 }
 
 export function getCv(lang: Lang): Cv {
