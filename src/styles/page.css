@@ -82,8 +82,8 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero > .container { position: relative; z-index: 1; }
 .hero__grid { flex: 1; display: flex; flex-direction: column; gap: var(--space-lg); }
 .hero__head { max-width: 56ch; }
-/* Entrance: once the laptop has opened and lit up, the name and the lead type out (TypedText.tsx)
-   while the links rise one by one; the delays are set by Hero.tsx. */
+/* Entrance: once the laptop has opened, the name types out (TypedText.tsx), the lead comes in line
+   by line (RevealedLines.tsx), then the links rise one by one; the delays are set by Hero.tsx. */
 @keyframes rise { from { opacity: 0; transform: translateY(var(--rise-from, 10px)); } to { opacity: 1; transform: translateY(0); } }
 .hero__head h1 { font-size: var(--text-display-s); margin-bottom: var(--space-md); }
 /* the lead keeps its size, in the muted terminal colour */
@@ -103,6 +103,8 @@ a:hover { text-decoration-color: var(--color-accent); }
 
 /* the part of a typed text still to come keeps its place, so the lines never reflow */
 .typed-rest { visibility: hidden; }
+/* hidden until the animation of its line takes over */
+.revealed-lines > span { display: inline-block; opacity: 0; }
 
 /* -- hero laptop: voxels, opens on load, leans toward the pointer; a click reshapes it into </> -- */
 .hero-laptop {

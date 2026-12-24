@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react'
 import { useUi } from '../hooks/useUi'
 import {
   MORPH_MS,
@@ -60,8 +60,9 @@ const sceneToLid = ({ x, y, z = 0 }: VoxelTarget): VoxelTarget => {
 }
 
 const LIT_ORDER = DISPLAY.flatMap((row, r) => [...row].flatMap((ch, c) => (ch === '0' ? [] : [`${r},${c}`])))
-// When the last screen pixel is lit: the rest of the hero waits for it (see Hero.tsx).
+// When the whole screen is lit, and when the "_" (its last two pixels) starts to light up.
 export const ENTRANCE_MS = BOOT_AT + (LIT_ORDER.length - 1) * BOOT_STAGGER + PIXEL_ON_MS
+export const CURSOR_AT = ENTRANCE_MS - BOOT_STAGGER
 
 // Faces hidden by the slab around them. Rows run back to front in the base, bottom to top in the lid.
 function culledFaces(col: number, row: number, rows: number, lid: boolean): VoxelFace[] {
@@ -231,10 +232,10 @@ function useLean(sceneRef: RefObject<HTMLElement | null>, stageRef: RefObject<HT
 // A voxel laptop that opens on load and leans toward the pointer; a click reshapes it into
 // "</>" and back. Hidden faces are culled only once the laptop has settled, so cubes in flight
 // never show a missing side; the lid opens in one piece, so its own are culled from the start.
-// The entrance animations only apply while entering: a click then ends them at once.
-export function HeroLaptop() {
+// The entrance animations only apply while entering: a click, or `skip`, then ends them at once.
+export function HeroLaptop({ skip }: { skip: boolean }) {
   const ui = useUi()
-  const { sceneRef, onStep } = useVoxelMorph<HTMLButtonElement>(LAYOUTS, SCATTER)
+  const { sceneRef, morphTo } = useVoxelMorph<HTMLButtonElement>(LAYOUTS, SCATTER)
   const stageRef = useRef<HTMLSpanElement>(null)
   const [tag, setTag] = useState(false)
   const [phase, setPhase] = useState<'entering' | 'settled' | 'morphing'>('entering')
@@ -261,17 +262,18 @@ export function HeroLaptop() {
     return () => window.clearTimeout(timer)
   }, [phase, tag])
 
-  const toggle = () => {
+  // The voxels leave in a wave from the clicked point, or from the centre with the keyboard.
+  const toggle = (event: MouseEvent) => {
     setTag(!tag)
     setPhase('morphing')
-    onStep(tag ? 0 : 1, tag ? 1 : 0)
+    morphTo(tag ? 0 : 1, event.detail > 0 ? { x: event.clientX, y: event.clientY } : undefined)
   }
 
   return (
     <button
       ref={sceneRef}
       type="button"
-      className={`hero-laptop__toggle is-${phase}`}
+      className={`hero-laptop__toggle is-${skip && phase === 'entering' ? 'settled' : phase}`}
       aria-pressed={tag}
       aria-label={ui.heroLaptopMorph}
       onClick={toggle}

@@ -7,12 +7,14 @@ export type VoxelLayout = readonly (VoxelTarget | null | undefined)[]
 // How far unused voxels fly, in grid units from the centre of the scene (doubled horizontally).
 export type ScatterRange = readonly [min: number, max: number]
 
-const MAX_DELAY_MS = 180
+// The wave: the voxel farthest from its origin leaves this much later, give or take a little.
+const WAVE_MS = 260
+const JITTER_MS = 40
 const HOP_MS = 760
 const HOP_MIN = 40
 const HOP_MAX = 160
 // Time for every voxel to land after a morph starts.
-export const MORPH_MS = HOP_MS + MAX_DELAY_MS
+export const MORPH_MS = HOP_MS + WAVE_MS + JITTER_MS
 const SCATTER_DEPTH = 12
 
 function scatter(el: HTMLElement, [min, max]: ScatterRange) {
@@ -24,6 +26,16 @@ function scatter(el: HTMLElement, [min, max]: ScatterRange) {
   el.style.setProperty('--rx', `${Math.round(Math.random() * 360)}deg`)
   el.style.setProperty('--ry', `${Math.round(Math.random() * 360)}deg`)
   el.classList.add('is-off')
+}
+
+// How far each voxel is from `origin` on screen, from 0 to 1 for the farthest.
+function distancesFrom(origin: { x: number; y: number }, voxels: HTMLElement[]) {
+  const distances = voxels.map((el) => {
+    const box = el.getBoundingClientRect()
+    return Math.hypot(box.left + box.width / 2 - origin.x, box.top + box.height / 2 - origin.y)
+  })
+  const farthest = Math.max(1, ...distances)
+  return distances.map((distance) => distance / farthest)
 }
 
 // Morphs the pool of `.vox` elements inside sceneRef from one layout to another. Positions are
@@ -43,18 +55,22 @@ export function useVoxelMorph<T extends HTMLElement>(
 
   useEffect(() => cancelHops, [cancelHops])
 
-  // `from` < 0 places the voxels without the hop (first layout).
-  const onStep = useCallback(
-    (to: number, from: number) => {
+  // `origin` is where the wave starts, in viewport pixels; the centre of the scene by default.
+  const morphTo = useCallback(
+    (to: number, origin?: { x: number; y: number }) => {
       cancelHops()
       const scene = sceneRef.current
       const layout = layouts[to]
       if (!scene || !layout) return
-      const animate = from >= 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-in-out').trim()
 
-      scene.querySelectorAll<HTMLElement>('.vox').forEach((el, i) => {
-        const delay = animate ? Math.round(Math.random() * MAX_DELAY_MS) : 0
+      const box = scene.getBoundingClientRect()
+      const voxels = [...scene.querySelectorAll<HTMLElement>('.vox')]
+      const distances = distancesFrom(origin ?? { x: box.left + box.width / 2, y: box.top + box.height / 2 }, voxels)
+
+      voxels.forEach((el, i) => {
+        const delay = animate ? Math.round(distances[i] * WAVE_MS + Math.random() * JITTER_MS) : 0
         el.style.transitionDelay = `${delay}ms`
         const cell = layout[i]
         if (!cell) {
@@ -82,5 +98,5 @@ export function useVoxelMorph<T extends HTMLElement>(
     [cancelHops, layouts, scatterRange],
   )
 
-  return { sceneRef, onStep }
+  return { sceneRef, morphTo }
 }

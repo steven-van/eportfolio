@@ -8,11 +8,12 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 // Only two text runs are drawn: the typed part, and the rest kept in place but invisible, so
 // lines never reflow while it types and no per-letter animation runs. Screen readers get the
 // whole text at once; once typed it is plain text, so a language switch afterwards shows the
-// new text straight away.
-export function TypedText({ text, start, step }: { text: string; start: number; step: number }) {
+// new text straight away. `skip` shows the whole text at once.
+export function TypedText({ text, start, step, skip }: { text: string; start: number; step: number; skip: boolean }) {
   const clock = useRef<Animation>(null)
   const [count, setCount] = useState(0)
-  const [typed, setTyped] = useState(reducedMotion)
+  const [done, setDone] = useState(reducedMotion)
+  const typed = done || skip
   const chars = [...text]
 
   useLayoutEffect(() => {
@@ -30,7 +31,7 @@ export function TypedText({ text, start, step }: { text: string; start: number; 
     const elapsed = () => Number(clock.current?.currentTime ?? 0)
     const tick = () => {
       const n = Math.floor((elapsed() - start) / step) + 1
-      if (n >= total) return setTyped(true)
+      if (n >= total) return setDone(true)
       setCount(Math.max(0, n))
       frame = requestAnimationFrame(tick)
     }
