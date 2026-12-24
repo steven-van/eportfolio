@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import type { SkillGroup, SkillGroupId } from '../data/cv'
 
 // One ring per category, assigned in order: radius as a share of the largest orbit,
 // tilt out of the orbital plane, and the duration of one revolution.
@@ -18,8 +19,8 @@ export function SkillsOrbit({
   skills,
   focused,
 }: {
-  skills: Record<string, string[]>
-  focused: string | null
+  skills: SkillGroup[]
+  focused: SkillGroupId | null
 }) {
   const sceneRef = useRef<HTMLDivElement>(null)
   const [onScreen, setOnScreen] = useState(false)
@@ -55,12 +56,12 @@ export function SkillsOrbit({
               ))}
             </span>
           </span>
-          {Object.entries(skills).map(([category, items], i) => {
+          {skills.map(({ id, items }, i) => {
             const orbit = ORBITS[i % ORBITS.length]
             return (
               <div
-                key={category}
-                className={`skills-orbit__ring${focused === category ? ' is-focus' : ''}`}
+                key={id}
+                className={`skills-orbit__ring${focused === id ? ' is-focus' : ''}`}
                 style={
                   { '--scale': orbit.scale, '--tilt': `${orbit.tilt}deg`, '--dur': `${orbit.seconds}s` } as CSSProperties
                 }

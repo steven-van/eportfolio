@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type MouseEvent } from 'react'
+import type { SkillGroupId } from '../data/cv'
 import { useCv } from '../hooks/useCv'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useUi } from '../hooks/useUi'
@@ -15,15 +16,21 @@ const ORBIT_QUERY = '(min-width: 40rem)'
 export function Skills() {
   const { skills } = useCv()
   const ui = useUi()
+  const skillLabels: Record<SkillGroupId, string> = {
+    frameworks: ui.skillFrameworks,
+    languages: ui.skillLanguages,
+    tools: ui.skillTools,
+  }
   // Category whose card is hovered: its orbit ring is isolated.
-  const [focused, setFocused] = useState<string | null>(null)
-  const [open, setOpen] = useState<string | null>(null)
+  const [focused, setFocused] = useState<SkillGroupId | null>(null)
+  const [open, setOpen] = useState<SkillGroupId | null>(null)
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
   const isMobile = !useMediaQuery(ORBIT_QUERY)
+  const openGroup = open ? skills.find((group) => group.id === open) : undefined
 
-  function openFolder(category: string, event: MouseEvent<HTMLButtonElement>) {
+  function openFolder(id: SkillGroupId, event: MouseEvent<HTMLButtonElement>) {
     setTrigger(event.currentTarget)
-    setOpen(category)
+    setOpen(id)
   }
 
   function closeModal() {
@@ -40,20 +47,28 @@ export function Skills() {
         </SectionHead>
         <SkillsOrbit skills={skills} focused={focused} />
         <ul className="skills-folders">
-          {Object.entries(skills).map(([category, items], i) => (
+          {skills.map((group, i) => (
             <SkillFolder
-              key={category}
-              category={category}
-              items={items}
+              key={group.id}
+              id={group.id}
+              label={skillLabels[group.id]}
+              items={group.items}
               index={i}
               interactive={isMobile}
               onHighlight={setFocused}
-              onOpen={(event) => openFolder(category, event)}
+              onOpen={(event) => openFolder(group.id, event)}
             />
           ))}
         </ul>
       </div>
-      {open && <SkillsModal category={open} items={skills[open]} trigger={trigger} onClose={closeModal} />}
+      {openGroup && (
+        <SkillsModal
+          category={skillLabels[openGroup.id]}
+          items={openGroup.items}
+          trigger={trigger}
+          onClose={closeModal}
+        />
+      )}
     </section>
   )
 }
@@ -61,18 +76,20 @@ export function Skills() {
 // Legend card for one orbit ring on wide screens; button opening the modal on narrow screens.
 // The orbit itself is hidden from assistive tech, so the skills are also listed in the card.
 function SkillFolder({
-  category,
+  id,
+  label,
   items,
   index,
   interactive,
   onHighlight,
   onOpen,
 }: {
-  category: string
+  id: SkillGroupId
+  label: string
   items: string[]
   index: number
   interactive: boolean
-  onHighlight: (category: string | null) => void
+  onHighlight: (id: SkillGroupId | null) => void
   onOpen: (event: MouseEvent<HTMLButtonElement>) => void
 }) {
   const { ref, inView } = useReveal<HTMLLIElement>()
@@ -86,13 +103,13 @@ function SkillFolder({
       ref={ref}
       className={`reveal${inView ? ' is-in-view' : ''}`}
       style={{ '--i': index } as CSSProperties}
-      onMouseEnter={interactive ? undefined : () => onHighlight(category)}
+      onMouseEnter={interactive ? undefined : () => onHighlight(id)}
       onMouseLeave={interactive ? undefined : () => onHighlight(null)}
     >
       {interactive ? (
         <button type="button" className="folder" onClick={onOpen} aria-haspopup="dialog">
           {icon}
-          <span className="folder__label">{category}</span>
+          <span className="folder__label">{label}</span>
           <span className="folder__count" aria-hidden="true">
             [{items.length}]
           </span>
@@ -100,7 +117,7 @@ function SkillFolder({
       ) : (
         <div className="folder">
           {icon}
-          <h3 className="folder__label">{category}</h3>
+          <h3 className="folder__label">{label}</h3>
           <span className="folder__count" aria-hidden="true">
             [{items.length}]
           </span>

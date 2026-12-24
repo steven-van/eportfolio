@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Lang } from '../data/cv'
+import type { Lang } from './lang'
 
 export const LanguageContext = createContext<{ lang: Lang; setLang: (lang: Lang) => void } | null>(null)
 
