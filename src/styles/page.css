@@ -480,38 +480,39 @@ button.folder:active { transform: scale(0.97); }
 .js .reveal:not(.is-in-view) { opacity: 0; transform: translateY(16px); }
 
 /* -- scroll cat companion -- */
-.scroll-cat {
-  position: fixed;
-  left: var(--space-md);
-  bottom: var(--space-md);
-  z-index: var(--z-sticky);
-  width: 48px;
-  pointer-events: none;
-  will-change: transform;
-  transition: opacity var(--dur-short) var(--ease-out);
-  --cat-wander-distance: calc(100vw - 48px - 2 * var(--space-md));
-  animation: cat-wander 52s linear infinite;
+/* Sticky, not fixed: it follows the viewport, then comes to rest on the footer's top border. */
+.scroll-cat { position: sticky; bottom: var(--space-md); z-index: var(--z-sticky); height: 0; pointer-events: none; }
+.scroll-cat__walk {
+  --cat-w: 48px;
+  position: absolute; left: var(--space-md); bottom: 0; width: var(--cat-w);
+  animation: cat-walk 52s linear infinite;
 }
-.scroll-cat.is-hidden { opacity: 0; animation-play-state: paused; }
-.scroll-cat__art { display: block; width: 100%; height: auto; filter: var(--glow-accent); }
-.scroll-cat__pixel { fill: var(--color-accent); }
-.scroll-cat__pixel--eye { fill: var(--color-accent-hi); }
-@keyframes cat-wander {
-  0%, 8% { transform: translate(0, 0) scaleX(1); }
-  13.67% { transform: translate(calc(var(--cat-wander-distance) * 1 / 6), -4px) scaleX(1); }
-  19.33% { transform: translate(calc(var(--cat-wander-distance) * 2 / 6), 0) scaleX(1); }
-  25% { transform: translate(calc(var(--cat-wander-distance) * 3 / 6), -4px) scaleX(1); }
-  30.67% { transform: translate(calc(var(--cat-wander-distance) * 4 / 6), 0) scaleX(1); }
-  36.33% { transform: translate(calc(var(--cat-wander-distance) * 5 / 6), -4px) scaleX(1); }
-  42%, 46% { transform: translate(var(--cat-wander-distance), 0) scaleX(1); }
-  50% { transform: translate(var(--cat-wander-distance), 0) scaleX(-1); }
-  55.67% { transform: translate(calc(var(--cat-wander-distance) * 5 / 6), -4px) scaleX(-1); }
-  61.33% { transform: translate(calc(var(--cat-wander-distance) * 4 / 6), 0) scaleX(-1); }
-  67% { transform: translate(calc(var(--cat-wander-distance) * 3 / 6), -4px) scaleX(-1); }
-  72.67% { transform: translate(calc(var(--cat-wander-distance) * 2 / 6), 0) scaleX(-1); }
-  78.33% { transform: translate(calc(var(--cat-wander-distance) * 1 / 6), -4px) scaleX(-1); }
-  84%, 88% { transform: translate(0, 0) scaleX(-1); }
-  92%, 100% { transform: translate(0, 0) scaleX(1); }
+.scroll-cat__turn { animation: cat-turn 52s linear infinite; }
+.scroll-cat__art { width: 100%; height: auto; fill: var(--color-accent); filter: var(--glow-accent); transform-origin: 50% 100%; animation: cat-bob 5.9s linear infinite; }
+.scroll-cat__eye { fill: var(--color-accent-hi); transform-box: fill-box; transform-origin: 50% 100%; transition: transform var(--dur-short) var(--ease-out), fill var(--dur-short) var(--ease-out); }
+.scroll-cat__z { position: absolute; right: 100%; bottom: 60%; font: 500 var(--text-xs) / 1 var(--font-body); color: var(--color-accent); opacity: 0; }
+/* on the footer: it stops where it is, its eyes close, it breathes slowly */
+.scroll-cat.is-asleep :is(.scroll-cat__walk, .scroll-cat__turn) { animation-play-state: paused; }
+.scroll-cat.is-asleep .scroll-cat__art { animation: cat-breathe 2.8s ease-in-out infinite alternate; }
+.scroll-cat.is-asleep .scroll-cat__eye { fill: var(--color-paper-3); transform: scaleY(0.4); transition-delay: 400ms; }
+.scroll-cat.is-asleep .scroll-cat__z { animation: cat-snore 2.8s linear 900ms infinite; }
+.scroll-cat.is-asleep .scroll-cat__z + .scroll-cat__z { animation-delay: 2300ms; }
+@keyframes cat-walk {
+  0%, 8% { transform: translateX(0); }
+  42%, 50% { transform: translateX(calc(100vw - var(--cat-w) - 2 * var(--space-md))); }
+  84%, 100% { transform: translateX(0); }
+}
+@keyframes cat-turn {
+  0%, 46% { transform: scaleX(1); }
+  50%, 88% { transform: scaleX(-1); }
+  92%, 100% { transform: scaleX(1); }
+}
+@keyframes cat-bob { 50% { transform: translateY(-4px); } }
+@keyframes cat-breathe { to { transform: scaleY(0.93); } }
+@keyframes cat-snore {
+  from { opacity: 0; transform: translate(4px, 0); }
+  30% { opacity: 0.8; }
+  to { opacity: 0; transform: translate(-8px, -26px); }
 }
 
 /* -- responsive -- */
@@ -541,6 +542,11 @@ button.folder:active { transform: scale(0.97); }
   .exp-row { padding: var(--space-lg) var(--space-md); }
   .nav__actions { gap: var(--space-sm); }
   .contact-button { padding-inline: var(--space-sm); }
+}
+
+/* the cat walks under the hero text, not over it */
+@media (min-width: 75rem) {
+  .hero { padding-bottom: var(--space-2xl); }
 }
 
 /* -- system preferences -- */
