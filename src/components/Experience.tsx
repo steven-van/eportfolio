@@ -11,7 +11,7 @@ export function Experience() {
   const { experiences } = useCv()
   const ui = useUi()
   const companies = useMemo(() => experiences.map((exp) => exp.company), [experiences])
-  const { sceneRef, onStep, poolSize, maxWidth } = useVoxelWord(companies)
+  const { canvasRef, onStep, box } = useVoxelWord(companies)
   const { ref, active } = useScrollStage<HTMLDivElement>(experiences.length, { onStep })
 
   return (
@@ -26,7 +26,7 @@ export function Experience() {
           heading={ui.headingExperience}
         >
           <div className="exp-stage">
-            <ExperienceVoxels sceneRef={sceneRef} poolSize={poolSize} maxWidth={maxWidth} />
+            <ExperienceVoxels canvasRef={canvasRef} box={box} />
             <div className="exp-panel">
               {experiences.map((exp) => (
                 <article className="exp-row" data-stage-item key={exp.company}>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from 'react'
 export type VoxelTarget = { x: number; y: number; z?: number; rx?: number }
 // Entry i places voxel i (document order); a missing entry sends that voxel off stage.
 export type VoxelLayout = readonly (VoxelTarget | null | undefined)[]
-// How far unused voxels fly, in grid units from the centre of the scene.
+// How far unused voxels fly, in grid units from the centre of the scene (doubled horizontally).
 export type ScatterRange = readonly [min: number, max: number]
 
 const MAX_DELAY_MS = 180
@@ -13,8 +13,6 @@ const HOP_MIN = 40
 const HOP_MAX = 160
 // Time for every voxel to land after a morph starts.
 export const MORPH_MS = HOP_MS + MAX_DELAY_MS
-// Scattered voxels sit in a flattened ring this many grid units away (radius, doubled horizontally).
-const DEFAULT_SCATTER: ScatterRange = [6, 14]
 const SCATTER_DEPTH = 12
 
 function scatter(el: HTMLElement, [min, max]: ScatterRange) {
@@ -33,7 +31,7 @@ function scatter(el: HTMLElement, [min, max]: ScatterRange) {
 // a one-shot depth hop on the inner cube makes each voxel arc through space on the way.
 export function useVoxelMorph<T extends HTMLElement>(
   layouts: readonly VoxelLayout[],
-  scatterRange: ScatterRange = DEFAULT_SCATTER,
+  scatterRange: ScatterRange,
 ) {
   const sceneRef = useRef<T>(null)
   const hops = useRef<Animation[]>([])
