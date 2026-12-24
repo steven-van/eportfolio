@@ -291,11 +291,26 @@ button.folder:active { transform: scale(0.97); }
 .folder__count { font-size: var(--text-sm); color: var(--color-muted); }
 
 /* -- skills modal -- */
-.skills-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: var(--space-lg); background: color-mix(in oklab, var(--color-paper) 80%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
-.skills-modal.is-open { opacity: 1; }
+/* The dialog covers the screen, tinted, with its card in the middle. `display` and `overlay` are part
+   of the transition so it also fades out; browsers without support close it at once. */
+.skills-modal {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: var(--space-lg); border: 0; color: inherit;
+  align-items: center; justify-content: center;
+  background: color-mix(in oklab, var(--color-paper) 80%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out), display var(--dur-short) allow-discrete, overlay var(--dur-short) allow-discrete;
+}
+.skills-modal[open] { display: flex; opacity: 1; }
+.skills-modal::backdrop { background: none; }
 @media (prefers-reduced-transparency: reduce) { .skills-modal { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; } }
-.skills-modal__card { width: min(100%, 480px); max-height: min(80vh, 560px); overflow-y: auto; border: var(--rule-hair) solid var(--color-rule-2); border-top: 2px solid var(--color-accent); background: var(--color-paper-2); padding: var(--space-xl); opacity: 0; transform: translateY(12px) scale(0.98); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-.skills-modal.is-open .skills-modal__card { opacity: 1; transform: none; }
+.skills-modal__card { width: min(100%, 480px); max-height: min(80vh, 560px); overflow-y: auto; border: var(--rule-hair) solid var(--color-rule-2); border-top: 2px solid var(--color-accent); background: var(--color-paper-2); padding: var(--space-xl); transform: translateY(12px) scale(0.98); transition: transform var(--dur-short) var(--ease-out); }
+.skills-modal[open] .skills-modal__card { transform: none; }
+@starting-style {
+  .skills-modal[open] { opacity: 0; }
+  .skills-modal[open] .skills-modal__card { transform: translateY(12px) scale(0.98); }
+}
+html:has(.skills-modal[open]) { overflow: hidden; }
 .skills-modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); margin-bottom: var(--space-lg); }
 .skills-modal__head h3 { color: var(--color-accent); }
 .skills-modal__close { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: var(--rule-hair) solid var(--color-rule-2); background: transparent; color: var(--color-muted); font: 500 var(--text-sm) var(--font-body); padding: 0 var(--space-sm); cursor: pointer; }

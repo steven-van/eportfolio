@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type MouseEvent } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import type { SkillGroupId } from '../data/cv'
 import { useCv } from '../hooks/useCv'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -23,19 +23,15 @@ export function Skills() {
   }
   // Category whose card is hovered: its orbit ring is isolated.
   const [focused, setFocused] = useState<SkillGroupId | null>(null)
-  const [open, setOpen] = useState<SkillGroupId | null>(null)
-  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
+  // Category shown in the modal: it stays set while the modal fades out.
+  const [shownId, setShownId] = useState<SkillGroupId>(skills[0].id)
+  const shown = skills.find((group) => group.id === shownId) ?? skills[0]
+  const modalRef = useRef<HTMLDialogElement>(null)
   const isMobile = !useMediaQuery(ORBIT_QUERY)
-  const openGroup = open ? skills.find((group) => group.id === open) : undefined
 
-  function openFolder(id: SkillGroupId, event: MouseEvent<HTMLButtonElement>) {
-    setTrigger(event.currentTarget)
-    setOpen(id)
-  }
-
-  function closeModal() {
-    setOpen(null)
-    trigger?.focus()
+  function openFolder(id: SkillGroupId) {
+    setShownId(id)
+    modalRef.current?.showModal()
   }
 
   return (
@@ -53,19 +49,12 @@ export function Skills() {
               index={i}
               interactive={isMobile}
               onHighlight={setFocused}
-              onOpen={(event) => openFolder(group.id, event)}
+              onOpen={() => openFolder(group.id)}
             />
           ))}
         </ul>
       </div>
-      {openGroup && (
-        <SkillsModal
-          category={skillLabels[openGroup.id]}
-          items={openGroup.items}
-          trigger={trigger}
-          onClose={closeModal}
-        />
-      )}
+      <SkillsModal ref={modalRef} category={skillLabels[shown.id]} items={shown.items} />
     </section>
   )
 }
@@ -87,7 +76,7 @@ function SkillFolder({
   index: number
   interactive: boolean
   onHighlight: (id: SkillGroupId | null) => void
-  onOpen: (event: MouseEvent<HTMLButtonElement>) => void
+  onOpen: () => void
 }) {
   const { ref, inView } = useReveal<HTMLLIElement>()
   const icon = (
