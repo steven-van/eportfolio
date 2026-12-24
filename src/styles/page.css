@@ -34,8 +34,8 @@ a:hover { text-decoration-color: var(--color-accent); }
 /* -- nav -- */
 /* No fill: the bar stays on top while scrolling with only a blur behind it, so content passing
    under it stays out of the way. Its controls are outlines, never filled. */
-.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-@media (prefers-reduced-transparency: reduce) { .nav { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+@media (prefers-reduced-transparency: reduce) { .nav { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .nav__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); min-height: var(--nav-height); }
 .nav__mark { text-decoration: none; }
 .nav__links { display: none; gap: var(--space-xl); font-size: var(--text-sm); }
@@ -297,13 +297,13 @@ button.folder:active { transform: scale(0.97); }
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
   margin: 0; padding: var(--space-lg); border: 0; color: inherit;
   align-items: center; justify-content: center;
-  background: color-mix(in oklab, var(--color-paper) 80%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  background: color-mix(in oklab, var(--color-paper) 80%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   opacity: 0;
   transition: opacity var(--dur-short) var(--ease-out), display var(--dur-short) allow-discrete, overlay var(--dur-short) allow-discrete;
 }
 .skills-modal[open] { display: flex; opacity: 1; }
 .skills-modal::backdrop { background: none; }
-@media (prefers-reduced-transparency: reduce) { .skills-modal { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce) { .skills-modal { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .skills-modal__card { width: min(100%, 480px); max-height: min(80vh, 560px); overflow-y: auto; border: var(--rule-hair) solid var(--color-rule-2); border-top: 2px solid var(--color-accent); background: var(--color-paper-2); padding: var(--space-xl); transform: translateY(12px) scale(0.98); transition: transform var(--dur-short) var(--ease-out); }
 .skills-modal[open] .skills-modal__card { transform: none; }
 @starting-style {
@@ -576,5 +576,5 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 /* -- system preferences -- */
 @media (prefers-contrast: more) {
   :root { --color-muted: oklch(80% 0.04 225); --color-rule: oklch(48% 0.04 225); --color-rule-2: oklch(60% 0.05 225); }
-  .nav, .skills-modal { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .nav, .skills-modal { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
