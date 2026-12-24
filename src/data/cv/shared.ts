@@ -1,3 +1,4 @@
+import type { Lang } from '../../i18n/lang'
 import type { EducationId, ExperienceId, SkillGroupId } from './types'
 
 export const profile = {
@@ -30,10 +31,11 @@ export const experiences: { id: ExperienceId; company: string; stack: string[] }
   },
 ]
 
-export const skills: { id: SkillGroupId; items: string[] }[] = [
+// An item is written once, unless its name differs between languages.
+export const skills: { id: SkillGroupId; items: (string | Record<Lang, string>)[] }[] = [
   { id: 'frameworks', items: ['React', 'Svelte', 'Vue', 'Node.js', 'Express', 'Socket.io', 'Flask', 'FastAPI', 'TailwindCSS', 'Bootstrap', 'Cypress'] },
   { id: 'languages', items: ['HTML/CSS', 'JavaScript', 'TypeScript', 'Python', 'PHP', 'C#', 'Java'] },
-  { id: 'tools', items: ['SQL', 'NoSQL', 'ORM', 'Git', 'Docker', 'UML', 'MVC', 'Scrum', 'Atomic Design', 'API REST'] },
+  { id: 'tools', items: ['SQL', 'NoSQL', 'ORM', 'Git', 'Docker', 'UML', 'MVC', 'Scrum', 'Atomic Design', { fr: 'API REST', en: 'REST API' }] },
 ]
 
 export const education: { id: EducationId; school: string; period: string }[] = [
