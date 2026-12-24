@@ -24,7 +24,7 @@ const ui = {
     profileLanguages: 'Langues',
     profileCertifications: 'Certifications',
     profileEngagement: 'Engagement',
-    profileSports: 'Sports',
+    profileInterests: 'Centres d’intérêt',
     skillsClose: 'Fermer',
   },
   en: {
@@ -50,7 +50,7 @@ const ui = {
     profileLanguages: 'Languages',
     profileCertifications: 'Certifications',
     profileEngagement: 'Volunteering',
-    profileSports: 'Sports',
+    profileInterests: 'Interests',
     skillsClose: 'Close',
   },
 } as const satisfies Record<Lang, Record<string, string>>

@@ -5,7 +5,7 @@ import { SectionHead } from './SectionHead'
 import { SectionCurtain } from './SectionCurtain'
 
 export function Profile() {
-  const { certifications, engagement, languages, sports } = useCv()
+  const { certifications, engagement, languages, interests } = useCv()
   const ui = useUi()
   return (
     <section className="section" id="profile" aria-labelledby="profile-head">
@@ -41,10 +41,10 @@ export function Profile() {
             <p>{engagement}</p>
           </Reveal>
           <Reveal as="div" className="profile-card" index={3}>
-            <h3>{ui.profileSports}</h3>
+            <h3>{ui.profileInterests}</h3>
             <ul className="stack">
-              {sports.map((sport) => (
-                <li key={sport}>{sport}</li>
+              {interests.map((interest) => (
+                <li key={interest}>{interest}</li>
               ))}
             </ul>
           </Reveal>
