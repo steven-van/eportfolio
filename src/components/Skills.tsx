@@ -5,7 +5,6 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useUi } from '../hooks/useUi'
 import { useReveal } from '../hooks/useReveal'
 import { SectionHead } from './SectionHead'
-import { SectionCurtain } from './SectionCurtain'
 import { SkillsOrbit } from './SkillsOrbit'
 import { SkillsModal } from './SkillsModal'
 
@@ -40,7 +39,6 @@ export function Skills() {
 
   return (
     <section className="section section--band" id="skills" aria-labelledby="skills-head">
-      <SectionCurtain />
       <div className="container">
         <SectionHead id="skills-head">
           {ui.headingSkills}
