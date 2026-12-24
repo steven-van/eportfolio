@@ -1,138 +1,43 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-  type TransitionEvent,
-} from 'react'
+import { useId, useRef, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 import { useUi } from '../hooks/useUi'
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
+// A native modal dialog, opened by its owner with `ref.showModal()`: the browser keeps the focus
+// inside, closes it on Escape and gives the focus back to the button that opened it. It stays
+// mounted, so its content is still there while it fades out (see .skills-modal).
 export function SkillsModal({
+  ref,
   category,
   items,
-  trigger,
-  onClose,
 }: {
+  ref: RefObject<HTMLDialogElement | null>
   category: string
   items: string[]
-  trigger: HTMLElement | null
-  onClose: () => void
 }) {
   const ui = useUi()
   const titleId = useId()
-  const cardRef = useRef<HTMLDivElement>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const pointerDownOnOverlay = useRef(false)
-  const openedRef = useRef(false)
-  const closedRef = useRef(false)
-  const [active, setActive] = useState(false)
+  // The dialog covers the screen behind its card. A press that starts in the card and ends
+  // outside (a text selection) must not close it.
+  const pressedOutside = useRef(false)
 
-  const finishClose = useCallback(() => {
-    if (closedRef.current) return
-    closedRef.current = true
-    onClose()
-  }, [onClose])
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setActive(true))
-    return () => cancelAnimationFrame(id)
-  }, [])
-
-  useEffect(() => {
-    if (active) {
-      openedRef.current = true
-      return
-    }
-    if (!openedRef.current) return
-    const id = window.setTimeout(finishClose, 500)
-    return () => window.clearTimeout(id)
-  }, [active, finishClose])
-
-  useLayoutEffect(() => {
-    const card = cardRef.current
-    if (!card || !trigger) return
-    const cardRect = card.getBoundingClientRect()
-    const triggerRect = trigger.getBoundingClientRect()
-    if (!cardRect.width || !cardRect.height) return
-    const x = ((triggerRect.left + triggerRect.width / 2 - cardRect.left) / cardRect.width) * 100
-    const y = ((triggerRect.top + triggerRect.height / 2 - cardRect.top) / cardRect.height) * 100
-    card.style.transformOrigin = `${x}% ${y}%`
-  }, [trigger])
-
-  useEffect(() => {
-    closeRef.current?.focus()
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        if (openedRef.current) setActive(false)
-        else finishClose()
-        return
-      }
-      if (event.key !== 'Tab') return
-      const focusables = cardRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE)
-      if (!focusables || focusables.length === 0) return
-      const first = focusables[0]
-      const last = focusables[focusables.length - 1]
-      const current = document.activeElement
-      const outside = !cardRef.current?.contains(current)
-      if (event.shiftKey) {
-        if (outside || current === first) {
-          event.preventDefault()
-          last.focus()
-        }
-      } else if (outside || current === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [finishClose])
-
-  function onOverlayPointerDown(event: PointerEvent<HTMLDivElement>) {
-    pointerDownOnOverlay.current = event.target === event.currentTarget
+  function onPointerDown(event: PointerEvent<HTMLDialogElement>) {
+    pressedOutside.current = event.target === event.currentTarget
   }
 
-  function onOverlayClick(event: MouseEvent<HTMLDivElement>) {
-    if (pointerDownOnOverlay.current && event.target === event.currentTarget) setActive(false)
-    pointerDownOnOverlay.current = false
-  }
-
-  function onCardTransitionEnd(event: TransitionEvent<HTMLDivElement>) {
-    if (active) return
-    if (event.target !== cardRef.current || event.propertyName !== 'opacity') return
-    finishClose()
+  function onClick(event: MouseEvent<HTMLDialogElement>) {
+    if (pressedOutside.current && event.target === event.currentTarget) event.currentTarget.close()
   }
 
   return (
-    <div
-      className={`skills-modal${active ? ' is-open' : ''}`}
-      onPointerDown={onOverlayPointerDown}
-      onClick={onOverlayClick}
-    >
-      <div
-        ref={cardRef}
-        className="skills-modal__card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onTransitionEnd={onCardTransitionEnd}
-      >
+    <dialog ref={ref} className="skills-modal" aria-labelledby={titleId} onPointerDown={onPointerDown} onClick={onClick}>
+      <div className="skills-modal__card">
         <div className="skills-modal__head">
           <h3 id={titleId}>{category}</h3>
-          <button ref={closeRef} type="button" className="skills-modal__close" onClick={() => setActive(false)} aria-label={ui.skillsClose}>
+          <button
+            type="button"
+            className="skills-modal__close"
+            onClick={() => ref.current?.close()}
+            aria-label={ui.skillsClose}
+          >
             [x]
           </button>
         </div>
@@ -142,6 +47,6 @@ export function SkillsModal({
           ))}
         </ul>
       </div>
-    </div>
+    </dialog>
   )
 }
