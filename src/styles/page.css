@@ -186,19 +186,8 @@ a:hover { text-decoration-color: var(--color-accent); }
   height: var(--rule-hair);
   margin-bottom: var(--space-lg);
   background: var(--color-accent);
-  transform: scaleX(1);
-  transform-origin: left;
-  transition: transform var(--dur-long) var(--ease-out);
 }
-.js .section-head:not(.is-in-view) .section-head__rule { transform: scaleX(0); }
-.section-head h2 {
-  margin-bottom: 0;
-  opacity: 1;
-  transform: none;
-  transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
-  transition-delay: 120ms;
-}
-.js .section-head:not(.is-in-view) h2 { opacity: 0; transform: translateY(12px); }
+.section-head h2 { margin-bottom: 0; }
 
 .pin-stage__inner { display: flex; flex-direction: column; gap: var(--space-lg); }
 .pin-stage--active .pin-stage__inner { position: sticky; top: var(--nav-height); padding-block: var(--space-xl); }
@@ -479,7 +468,7 @@ button.folder:active { transform: scale(0.97); }
 }
 .footer__legal { color: var(--color-muted); font-size: var(--text-sm); width: 100%; margin-top: var(--space-lg); }
 
-/* -- reveal (hero well, skills rows, education rows) -- */
+/* -- reveal (skills folders) -- */
 .reveal { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
 .js .reveal:not(.is-in-view) { opacity: 0; transform: translateY(16px); }
 

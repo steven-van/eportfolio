@@ -1,6 +1,5 @@
 import { useCv } from '../hooks/useCv'
 import { useUi } from '../hooks/useUi'
-import { Reveal } from './Reveal'
 import { SectionHead } from './SectionHead'
 
 export function Profile() {
@@ -13,7 +12,7 @@ export function Profile() {
           {ui.headingProfile}
         </SectionHead>
         <div className="profile-grid">
-          <Reveal as="div" className="profile-card" index={0}>
+          <div className="profile-card">
             <h3>{ui.profileLanguages}</h3>
             <dl className="fact-list">
               {languages.map((lang) => (
@@ -23,8 +22,8 @@ export function Profile() {
                 </div>
               ))}
             </dl>
-          </Reveal>
-          <Reveal as="div" className="profile-card" index={1}>
+          </div>
+          <div className="profile-card">
             <h3>{ui.profileCertifications}</h3>
             <ul className="fact-list fact-list--plain">
               {certifications.map((cert) => (
@@ -33,19 +32,19 @@ export function Profile() {
                 </li>
               ))}
             </ul>
-          </Reveal>
-          <Reveal as="div" className="profile-card" index={2}>
+          </div>
+          <div className="profile-card">
             <h3>{ui.profileEngagement}</h3>
             <p>{engagement}</p>
-          </Reveal>
-          <Reveal as="div" className="profile-card" index={3}>
+          </div>
+          <div className="profile-card">
             <h3>{ui.profileInterests}</h3>
             <ul className="stack">
               {interests.map((interest) => (
                 <li key={interest}>{interest}</li>
               ))}
             </ul>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>
