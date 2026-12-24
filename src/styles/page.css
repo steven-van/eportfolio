@@ -82,8 +82,8 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero > .container { position: relative; z-index: 1; }
 .hero__grid { flex: 1; display: flex; flex-direction: column; gap: var(--space-lg); }
 .hero__head { max-width: 56ch; }
-/* Entrance: once the laptop has opened and lit up, the name and the lead type out (TypedText.tsx)
-   while the links rise one by one; the delays are set by Hero.tsx. */
+/* Entrance: once the laptop has opened, the name types out (TypedText.tsx), the lead comes in line
+   by line (RevealedLines.tsx), then the links rise one by one; the delays are set by Hero.tsx. */
 @keyframes rise { from { opacity: 0; transform: translateY(var(--rise-from, 10px)); } to { opacity: 1; transform: translateY(0); } }
 .hero__head h1 { font-size: var(--text-display-s); margin-bottom: var(--space-md); }
 /* the lead keeps its size, in the muted terminal colour */
@@ -103,6 +103,8 @@ a:hover { text-decoration-color: var(--color-accent); }
 
 /* the part of a typed text still to come keeps its place, so the lines never reflow */
 .typed-rest { visibility: hidden; }
+/* hidden until the animation of its line takes over */
+.revealed-lines > span { display: inline-block; opacity: 0; }
 
 /* -- hero laptop: voxels, opens on load, leans toward the pointer; a click reshapes it into </> -- */
 .hero-laptop {
@@ -144,16 +146,17 @@ a:hover { text-decoration-color: var(--color-accent); }
   --lid-pivot: translate3d(0, calc(var(--hinge-y) * var(--pitch)), calc(var(--hinge-z) * var(--pitch)));
   position: absolute; transform-style: preserve-3d;
   transform: var(--lid-pivot) rotateX(var(--lid-deg));
-  animation: hero-lid-open var(--lid-ms) var(--ease-in-out) var(--lid-at) backwards;
 }
 @keyframes hero-lid-open { from { transform: var(--lid-pivot) rotateX(-90deg); } }
 
 /* Entrance, all `backwards` so nothing holds once played: the base drops in row by row,
-   the lid fades in closed and opens, then the screen pixels light up (--d per voxel). */
-.hero-laptop__stage > .vox > .vox__cube { animation: hero-vox-drop 700ms var(--ease-out) var(--d) backwards; }
-.hero-laptop__stage > .vox .vox__face { animation: hero-vox-in var(--dur-short) var(--ease-out) var(--d) backwards; }
-.hero-laptop__lid .vox__face { animation: hero-vox-in var(--dur-short) var(--ease-out) calc(var(--lid-at) - 240ms) backwards; }
-.hero-laptop__lid [data-kind="lit"] .vox__face--front {
+   the lid fades in closed and opens, then the screen pixels light up (--d per voxel).
+   Faces that are never seen meanwhile (all undersides, the lid's inner faces) are left out. */
+.is-entering .hero-laptop__lid { animation: hero-lid-open var(--lid-ms) var(--ease-in-out) var(--lid-at) backwards; }
+.is-entering .hero-laptop__stage > .vox > .vox__cube { animation: hero-vox-drop 700ms var(--ease-out) var(--d) backwards; }
+.is-entering .hero-laptop__stage > .vox .vox__face:not(.vox__face--bottom) { animation: hero-vox-in var(--dur-short) var(--ease-out) var(--d) backwards; }
+.is-entering .hero-laptop__lid .vox__face:not(.vox__face--culled) { animation: hero-vox-in var(--dur-short) var(--ease-out) calc(var(--lid-at) - 240ms) backwards; }
+.is-entering .hero-laptop__lid [data-kind="lit"] .vox__face--front:not(.vox__face--culled) {
   animation:
     hero-vox-in var(--dur-short) var(--ease-out) calc(var(--lid-at) - 240ms) backwards,
     hero-pixel-on var(--pixel-ms) steps(1) var(--d) backwards;
@@ -169,7 +172,8 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero-laptop__toggle[aria-pressed="false"] [data-kind="screen"] .vox__face--front { background: var(--color-paper); border-color: var(--color-rule-2); }
 .hero-laptop__toggle[aria-pressed="false"] [data-kind="lit"] .vox__face--front { background: var(--color-accent-hi); border-color: var(--color-accent-hi); }
 /* Once the laptop has settled, faces covered by a neighbour are not drawn (about 2 in 3). */
-.hero-laptop__toggle.is-culled .vox__face--culled { visibility: hidden; }
+.hero-laptop__toggle.is-settled .vox__face--culled,
+.hero-laptop__toggle.is-entering :is(.vox__face--bottom, .hero-laptop__lid .vox__face--culled) { visibility: hidden; }
 
 /* -- sections -- */
 .section { position: relative; padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }

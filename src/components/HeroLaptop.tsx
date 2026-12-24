@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react'
 import { useUi } from '../hooks/useUi'
 import {
   MORPH_MS,
@@ -60,8 +60,9 @@ const sceneToLid = ({ x, y, z = 0 }: VoxelTarget): VoxelTarget => {
 }
 
 const LIT_ORDER = DISPLAY.flatMap((row, r) => [...row].flatMap((ch, c) => (ch === '0' ? [] : [`${r},${c}`])))
-// When the last screen pixel is lit: the rest of the hero waits for it (see Hero.tsx).
+// When the whole screen is lit, and when the "_" (its last two pixels) starts to light up.
 export const ENTRANCE_MS = BOOT_AT + (LIT_ORDER.length - 1) * BOOT_STAGGER + PIXEL_ON_MS
+export const CURSOR_AT = ENTRANCE_MS - BOOT_STAGGER
 
 // Faces hidden by the slab around them. Rows run back to front in the base, bottom to top in the lid.
 function culledFaces(col: number, row: number, rows: number, lid: boolean): VoxelFace[] {
@@ -155,15 +156,6 @@ const LID_STYLE = {
 const voxelStyle = ({ home, delay }: Part) =>
   ({ '--x': home.x, '--y': home.y, '--z': home.z, '--d': `${delay}ms` }) as CSSProperties
 
-// A click mid-entrance jumps the entrance to its end, so the morph starts from the settled laptop.
-function finishEntrance(scene: HTMLElement) {
-  for (const animation of scene.getAnimations({ subtree: true })) {
-    if (animation instanceof CSSAnimation && animation.effect?.getTiming().iterations !== Infinity) {
-      animation.finish()
-    }
-  }
-}
-
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Lean toward the pointer, in degrees at the edge of the viewport, and the share of the gap
@@ -239,37 +231,49 @@ function useLean(sceneRef: RefObject<HTMLElement | null>, stageRef: RefObject<HT
 
 // A voxel laptop that opens on load and leans toward the pointer; a click reshapes it into
 // "</>" and back. Hidden faces are culled only once the laptop has settled, so cubes in flight
-// never show a missing side.
-export function HeroLaptop() {
+// never show a missing side; the lid opens in one piece, so its own are culled from the start.
+// The entrance animations only apply while entering: a click, or `skip`, then ends them at once.
+export function HeroLaptop({ skip }: { skip: boolean }) {
   const ui = useUi()
-  const { sceneRef, onStep } = useVoxelMorph<HTMLButtonElement>(LAYOUTS, SCATTER)
+  const { sceneRef, morphTo } = useVoxelMorph<HTMLButtonElement>(LAYOUTS, SCATTER)
   const stageRef = useRef<HTMLSpanElement>(null)
   const [tag, setTag] = useState(false)
-  const [culled, setCulled] = useState(false)
-  const [settleMs, setSettleMs] = useState<number | null>(() => (reducedMotion() ? 0 : ENTRANCE_MS))
+  const [phase, setPhase] = useState<'entering' | 'settled' | 'morphing'>('entering')
   useLean(sceneRef, stageRef)
 
   useEffect(() => {
-    if (settleMs === null) return
-    const timer = window.setTimeout(() => setCulled(true), settleMs)
+    const scene = sceneRef.current
+    if (phase !== 'entering' || !scene) return
+    let current = true
+    const entrance = scene.getAnimations({ subtree: true }).map((animation) => animation.finished)
+    // settled whether they all finish or some are cancelled
+    Promise.allSettled(entrance).then(() => {
+      if (current) setPhase('settled')
+    })
+    return () => {
+      current = false
+    }
+  }, [phase, sceneRef])
+
+  // The tag has no covered faces to cull: only the way back to the laptop settles.
+  useEffect(() => {
+    if (phase !== 'morphing' || tag) return
+    const timer = window.setTimeout(() => setPhase('settled'), reducedMotion() ? 0 : MORPH_MS)
     return () => window.clearTimeout(timer)
-  }, [settleMs])
+  }, [phase, tag])
 
-  const toggle = () => {
-    if (sceneRef.current) finishEntrance(sceneRef.current)
+  // The voxels leave in a wave from the clicked point, or from the centre with the keyboard.
+  const toggle = (event: MouseEvent) => {
     setTag(!tag)
-    setCulled(false)
-    setSettleMs(tag ? (reducedMotion() ? 0 : MORPH_MS) : null)
-    onStep(tag ? 0 : 1, tag ? 1 : 0)
+    setPhase('morphing')
+    morphTo(tag ? 0 : 1, event.detail > 0 ? { x: event.clientX, y: event.clientY } : undefined)
   }
-
-  const className = ['hero-laptop__toggle', culled && 'is-culled'].filter(Boolean).join(' ')
 
   return (
     <button
       ref={sceneRef}
       type="button"
-      className={className}
+      className={`hero-laptop__toggle is-${skip && phase === 'entering' ? 'settled' : phase}`}
       aria-pressed={tag}
       aria-label={ui.heroLaptopMorph}
       onClick={toggle}
