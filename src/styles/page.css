@@ -40,7 +40,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .nav__mark { text-decoration: none; }
 .nav__actions { display: flex; align-items: center; gap: var(--space-lg); }
 .contact-button {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-md);
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-md);
   border: var(--rule-hair) solid var(--color-accent); color: var(--color-accent);
   font: 500 var(--text-sm) / 1 var(--font-body); text-decoration: none; white-space: nowrap;
   transition: transform var(--dur-micro) var(--ease-out);
@@ -53,10 +53,10 @@ a:hover { text-decoration-color: var(--color-accent); }
 /* -- logo mark (">_" prompt icon + SV wordmark) -- */
 .logo-mark { display: inline-flex; align-items: center; gap: var(--space-2xs); }
 .logo-mark .icon { color: var(--color-accent); }
-.logo-mark img { display: block; }
+.logo-mark img { display: block; width: 3rem; height: 3rem; }
 
 .lang-toggle { display: flex; border: var(--rule-hair) solid var(--color-rule-2); }
-.lang-toggle__option { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 42px; font: 500 var(--text-xs) var(--font-display); color: var(--color-muted); background: none; border: none; padding: 0 var(--space-sm); cursor: pointer; }
+.lang-toggle__option { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.625rem; font: 500 var(--text-xs) var(--font-display); color: var(--color-muted); background: none; border: none; padding: 0 var(--space-sm); cursor: pointer; }
 .lang-toggle__option + .lang-toggle__option { border-left: var(--rule-hair) solid var(--color-rule-2); }
 /* the active language: accent text over an accent underline, no fill */
 .lang-toggle__option.is-active { color: var(--color-accent); box-shadow: inset 0 -2px 0 var(--color-accent); }
@@ -67,7 +67,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 /* -- hero -- */
 /* Phones: laptop, text, buttons, one under the other. From 60rem the laptop fills the hero
    above the text, the buttons sit bottom right (see responsive). */
-.hero { position: relative; padding-top: var(--space-xl); padding-bottom: var(--space-2xl); min-height: calc(100dvh - var(--nav-height)); display: flex; }
+.hero { position: relative; padding-top: var(--space-xl); padding-bottom: var(--space-2xl); min-height: calc(100svh - var(--nav-height)); display: flex; }
 .hero__scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; color: var(--color-accent); }
 .hero__scene canvas { display: block; width: 100%; height: 100%; }
 .hero > .container { position: relative; z-index: 1; }
@@ -81,11 +81,11 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero__head .lead { color: var(--color-muted); }
 /* Icon links, as in the footer: muted, accent on hover; each a 48px target, pulled out by its
    12px of padding so the icons line up with the text edge. */
-.hero__actions { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin: 0 0 0 -12px; padding: 0; list-style: none; }
+.hero__actions { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin: 0 0 0 calc(var(--space-sm) * -1); padding: 0; list-style: none; }
 .hero__actions li { --rise-from: 8px; animation: rise var(--dur-short) var(--ease-out) both; }
 /* a link tabbed to before its entrance shows at once, so focus never lands on an invisible link */
 .hero__actions li:focus-within { opacity: 1 !important; transform: none !important; }
-.hero__link { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: var(--color-muted); transition: transform var(--dur-micro) var(--ease-out); }
+.hero__link { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; color: var(--color-muted); transition: transform var(--dur-micro) var(--ease-out); }
 .hero__link:focus-visible { color: var(--color-accent); }
 .hero__link:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) {
@@ -99,9 +99,10 @@ a:hover { text-decoration-color: var(--color-accent); }
 
 /* -- hero laptop: voxels, opens on load, leans toward the pointer; a click reshapes it into </> -- */
 .hero-laptop {
-  --laptop-w: min(78vw, 400px);
+  --laptop-w: min(78vw, 480px, 50svh);
   margin: 0; display: flex; align-items: center; justify-content: center;
-  min-height: calc(var(--laptop-w) * 0.82);
+  /* a little more than the button: the front edge of the base comes forward, past its box */
+  min-height: calc(var(--laptop-w) * 0.94);
   filter: var(--glow-accent);
   --rise-from: 16px;
   animation: rise 500ms var(--ease-out) 60ms both;
@@ -112,7 +113,7 @@ a:hover { text-decoration-color: var(--color-accent); }
   width: calc(var(--laptop-w) * 1.1); height: calc(var(--laptop-w) * 0.82);
   padding: 0; border: 0; background: none; color: inherit;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  perspective: 1400px;
+  perspective: calc(var(--laptop-w) * 3);
   transition: transform var(--dur-short) var(--ease-out);
 }
 /* lifts under the pointer, so it reads as something to click */
@@ -167,11 +168,23 @@ a:hover { text-decoration-color: var(--color-accent); }
 .hero-laptop__toggle.is-entering :is(.vox__face--bottom, .hero-laptop__lid .vox__face--culled) { visibility: hidden; }
 
 /* -- sections -- */
-.section { position: relative; padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
-.section--band { background: var(--color-paper-2); color: var(--color-ink); }
+/* --pin-pad: what a pinned scene keeps above and below itself; its section only adds the rest, so every
+   title sits at --section-gap from the top of its section. */
+.section { --pin-pad: var(--space-xl); position: relative; padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
+.section:has(.pin-stage--active) { padding-block: calc(var(--section-gap) - var(--pin-pad)); }
+
+/* Tall windows: --air (what the window has to spare, up to 8rem) goes below Skills and between the cards
+   of Profile, the two sections that are not pinned. Each one still shows whole: the orbit takes its own
+   share (see .skills-orbit__scene). */
+@media (min-width: 40rem) {
+  :is(#skills, #profile) { --air: clamp(0rem, 100svh - 56rem, 8rem); }
+  #skills { padding-bottom: calc(var(--section-gap) + var(--air) / 2); }
+  #profile .profile-grid { row-gap: calc(var(--gap-columns) + var(--air) / 4); }
+  #profile .profile-card { padding-block: calc(var(--card-pad) + var(--air) / 4); }
+}
 
 /* -- section heading -- */
-.section-head { margin-bottom: var(--space-2xl); }
+.section-head { margin-bottom: var(--space-xl); }
 .section-head__rule {
   display: block;
   height: var(--rule-hair);
@@ -181,7 +194,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .section-head h2 { margin-bottom: 0; }
 
 .pin-stage__inner { display: flex; flex-direction: column; gap: var(--space-lg); }
-.pin-stage--active .pin-stage__inner { position: sticky; top: var(--nav-height); padding-block: var(--space-xl); }
+.pin-stage--active .pin-stage__inner { position: sticky; top: var(--nav-height); padding-block: var(--pin-pad); }
 
 /* -- timeline -- */
 .timeline { position: relative; padding-left: 48px; }
@@ -194,7 +207,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 
 /* -- experience: the company name in voxels + its details -- */
 .exp-row {
-  margin-top: var(--space-2xl);
+  margin-top: var(--space-md);
   padding: var(--space-xl);
 }
 .exp-row:first-child { margin-top: 0; }
@@ -203,15 +216,21 @@ a:hover { text-decoration-color: var(--color-accent); }
 .exp-row__contract { color: var(--color-muted); font-size: var(--text-sm); margin-top: var(--space-3xs); }
 .exp-row__period { color: var(--color-muted); font-size: var(--text-sm); margin-top: var(--space-xs); }
 .exp-row__points { margin: 0 0 var(--space-lg); padding-left: 1.1em; max-width: 68ch; }
-.exp-row__points li { margin-bottom: var(--space-xs); }
+.exp-row__points li { margin-bottom: var(--space-xs); overflow-wrap: break-word; }
 .exp-row__points li::marker { color: var(--color-muted); content: "- "; }
 
 /* Pinned scene: voxel word and plate share one row; one plate at a time, swapped in after the voxels start moving. */
-.pin-stage--active .exp-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-columns); align-items: center; }
+/* On large windows the text of the pinned scenes and of the profile grows: 1vw keeps the 68ch of an
+   experience within a half, 1.83svh keeps the scene within the window. */
+.pin-stage--active :is(.exp-stage, .edu-stage), .profile-grid { font-size: max(1rem, min(1vw, 1.83svh)); }
+.pin-stage--active :is(.exp-panel, .edu-list), .profile-grid { --text-sm: 0.875em; }
+.pin-stage--active .exp-panel h3 { font-size: max(var(--text-title), 1.4em); }
+/* Two halves: the word, then the text, starting on the middle line. The word is never wider than the text. */
+.pin-stage--active .exp-stage { container-type: inline-size; --text-col: 50%; display: grid; grid-template-columns: minmax(0, 1fr) var(--text-col); gap: var(--gap-columns); align-items: center; }
 .pin-stage--active .exp-stage .exp-row__body { grid-template-columns: 1fr; gap: var(--space-lg); }
 .pin-stage--active .exp-panel { display: grid; }
 .pin-stage--active .exp-panel > .exp-row {
-  grid-area: 1 / 1; margin: 0;
+  grid-area: 1 / 1; margin: 0; padding: 0;
   opacity: 0; transform: translateY(8px); pointer-events: none;
   transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
 }
@@ -221,6 +240,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 .exp-word { display: none; }
 .pin-stage--active .exp-word {
   display: block; position: relative;
+  width: 100%; max-width: min(50cqw, 68ch); justify-self: center;
   aspect-ratio: var(--word-cols) / calc(var(--word-rows) + 4);
   filter: var(--glow-accent);
 }
@@ -260,15 +280,14 @@ a:hover { text-decoration-color: var(--color-accent); }
 .vox.is-off .vox__face { opacity: 0; }
 
 /* -- skills folders -- */
-.skills-folders { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--gap-columns); list-style: none; margin: 0; padding: 0; }
+.skills-folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); list-style: none; margin: 0; padding: 0; }
 .folder {
-  flex: 1 1 220px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  padding: var(--space-xl) var(--space-lg);
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%; height: 100%;
+  padding: var(--space-md) var(--space-xs);
   border: var(--rule-hair) solid var(--color-rule-2);
   background: var(--color-paper-2);
   color: var(--color-accent);
@@ -281,7 +300,7 @@ button.folder { cursor: pointer; }
   button.folder:hover { transform: translateY(-2px); }
 }
 button.folder:active { transform: scale(0.97); }
-.folder__label { font: 500 var(--text-md) var(--font-body); color: var(--color-ink); }
+.folder__label { text-align: center; font: 500 var(--text-md) var(--font-body); color: var(--color-ink); }
 .folder__count { font-size: var(--text-sm); color: var(--color-muted); }
 
 /* -- skills modal -- */
@@ -314,18 +333,31 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 
 /* -- skills orbit (decorative): one ring per category around a core -- */
 .skills-orbit { display: none; }
-.skills-orbit__scene { position: relative; width: 100%; height: 480px; perspective: 1200px; container-type: inline-size; }
+/* The rings are sized so that the nav, the title, the scene and the cards below hold together in the
+   window (--rest is all but the rings), and stop growing at 40rem. --extent (height of the rings on
+   screen) and --rig-up (how far their center sits above the middle, as the perspective brings the near
+   side lower) are shares of the radius. --depth is the distance of the viewer, in radii: closer, the
+   labels at the back become too small to read. The 3rem leave room for the labels that stick out. */
+.skills-orbit__scene {
+  --rig-x: 62deg; --rest: 20rem; --depth: 4;
+  --extent: calc(2 * cos(var(--rig-x)));
+  --rig-up: calc(cos(var(--rig-x)) * sin(var(--rig-x)) / var(--depth));
+  --radius: max(16rem, min(37vw, 40rem, (100svh - var(--rest)) / var(--extent)));
+  /* tall windows: what the rings leave free, up to 8rem, goes above and below them */
+  --spare: clamp(0rem, 100svh - var(--rest) - var(--radius) * var(--extent), 8rem);
+  position: relative; width: 100%; height: calc(var(--radius) * var(--extent) + 3rem + var(--spare));
+  perspective: calc(var(--radius) * var(--depth));
+}
 .skills-orbit__rig {
-  --rig-x: 67deg; --rig-z: -10deg;
-  --radius: min(440px, 44cqw);
-  /* above the middle: the perspective brings the near side of the rings lower */
-  position: absolute; left: 50%; top: 34%;
+  --rig-z: -10deg;
+  /* 0.3rem: the labels in front are larger than those at the back */
+  position: absolute; left: 50%; top: calc(50% - var(--radius) * var(--rig-up) - 0.3rem);
   transform-style: preserve-3d;
   transform: rotateX(var(--rig-x)) rotateZ(var(--rig-z));
 }
 /* Core globe: undo the rig rotation so it sits upright, then tilt its axis a little. */
 .skills-orbit__core {
-  --globe: 84px;
+  --globe: calc(var(--radius) * 0.19);
   position: absolute; width: var(--globe); height: var(--globe); margin: calc(var(--globe) / -2);
   transform-style: preserve-3d;
   transform: rotateZ(calc(var(--rig-z) * -1)) rotateX(calc(var(--rig-x) * -1)) rotateZ(18deg) rotateX(-14deg);
@@ -352,12 +384,13 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 .skills-orbit__path { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border: var(--rule-hair) dashed var(--color-rule-2); border-radius: 50%; transition: opacity var(--dur-short) var(--ease-out); }
 .skills-orbit__spin { position: absolute; transform-style: preserve-3d; animation: skills-orbit var(--dur) linear infinite; }
 .skills-orbit__slot { position: absolute; transform-style: preserve-3d; transform: rotateZ(var(--a)) translateX(var(--r)); }
-.skills-orbit__chip { position: absolute; transform-style: preserve-3d; animation: skills-orbit var(--dur) linear infinite reverse; }
+/* It turns around the orbit point, not around the middle of its label, which would swing off the ring. */
+.skills-orbit__chip { position: absolute; transform-style: preserve-3d; transform-origin: 0 0; animation: skills-orbit var(--dur) linear infinite reverse; }
 /* Billboard: cancel every rotation above the label (slot angle, rig), then center it. */
 .skills-orbit__label {
   display: block; white-space: nowrap;
   padding: var(--space-3xs) var(--space-xs);
-  font-size: var(--text-sm); color: var(--color-ink-2);
+  font-size: 0.9375rem; color: var(--color-ink-2);
   background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule-2);
   /* origin on the orbit point, so the label centers on it once the rotations are undone */
   transform-origin: 0 0;
@@ -373,7 +406,7 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 .skills-orbit__ring.is-focus .skills-orbit__path { border-style: solid; border-color: var(--color-accent); }
 .skills-orbit__ring.is-focus .skills-orbit__label { color: var(--color-ink); border-color: var(--color-accent); }
 @media (min-width: 40rem) {
-  .skills-orbit { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); margin-bottom: var(--space-2xl); }
+  .skills-orbit { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); margin-bottom: var(--space-xl); }
 }
 @media (prefers-reduced-motion: reduce) {
   :is(.skills-orbit__spin, .skills-orbit__chip, .skills-orbit__globe) { animation: none; }
@@ -405,9 +438,9 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 .edu-row__period { font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-2xs); }
 
 /* -- education: isometric staircase (decorative) -- */
-.edu-stairs { display: none; position: relative; min-height: 460px; perspective: 1400px; filter: var(--glow-accent); }
+.edu-stairs { display: none; --stairs-h: max(400px, 52svh); --slab-w: min(7.2vw, var(--stairs-h) * 0.26); position: relative; min-height: var(--stairs-h); perspective: 1400px; filter: var(--glow-accent); }
 .edu-stairs__rig {
-  --slab-w: clamp(84px, 7.2vw, 108px); --slab-unit: calc(var(--slab-w) * 0.47);
+  --slab-unit: calc(var(--slab-w) * 0.47);
   position: absolute; left: 50%; top: 62%;
   transform-style: preserve-3d;
   transform: rotateX(58deg) rotateZ(-42deg);
@@ -438,7 +471,7 @@ html:has(.skills-modal[open]) { overflow: hidden; }
   background: color-mix(in oklab, var(--color-accent) calc(var(--focus) * 16%), var(--color-paper-3));
   color: color-mix(in oklab, var(--color-accent) calc(var(--focus) * 100%), var(--color-muted));
   border-color: color-mix(in oklab, var(--color-accent) calc(var(--focus) * 100%), var(--color-rule-2));
-  font: 600 var(--text-xs) var(--font-display);
+  font: 600 max(var(--text-xs), var(--slab-w) * 0.125) var(--font-display);
   transform: translateZ(var(--slab-h));
 }
 .edu-slab__face--front, .edu-slab__face--right {
@@ -446,9 +479,9 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 }
 
 /* -- profile (languages, certifications, volunteering, interests) -- */
-.profile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap-columns); }
-.profile-card { border: var(--rule-hair) solid var(--color-rule); padding: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-sm); background: var(--color-paper-2); }
-.profile-card h3 { font: 500 var(--text-sm) var(--font-body); color: var(--color-muted); margin: 0; }
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
+.profile-card { --card-pad: var(--space-xl); border: var(--rule-hair) solid var(--color-rule); padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--space-sm); background: var(--color-paper-2); }
+.profile-card h3 { font: 500 1em var(--font-body); color: var(--color-muted); margin: 0; }
 .fact-list { margin: 0; }
 .fact-list__row { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-2xs); }
 .fact-list__row dt { font-weight: 500; }
@@ -456,11 +489,11 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 .fact-list--plain { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-2xs); }
 
 /* -- footer -- */
-.footer { padding-block: var(--space-2xl); border-top: 2px solid var(--color-rule); }
+.footer { padding-block: var(--space-xl); border-top: 2px solid var(--color-rule); }
 .footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-lg); }
 .footer__mark { font: 500 var(--text-lg) var(--font-display); }
 .footer__contacts { display: flex; flex-wrap: wrap; gap: var(--space-xl); list-style: none; margin: 0; padding: 0; }
-.footer__contacts a { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; text-decoration: none; }
+.footer__contacts a { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 2.75rem; text-decoration: none; }
 .footer__contacts a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: var(--rule-hair); background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); }
 .footer__contacts a .icon { color: var(--color-muted); }
 .footer__contacts a:focus-visible { color: var(--color-accent); }
@@ -517,24 +550,38 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 @media (min-width: 60rem) {
   .edu-stage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
   .edu-stairs { display: block; }
-  .hero { padding-bottom: var(--space-xl); }
+  #skills .section-head { margin-bottom: var(--space-lg); }
+  .hero { padding-block: var(--space-lg) var(--space-xl); }
   .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-lg) var(--gap-columns); }
-  .hero-laptop { --laptop-w: clamp(360px, 38vw, 580px); grid-area: 1 / 1 / 2 / -1; z-index: 0; }
-  .hero__head { grid-area: 2 / 1; align-self: end; max-width: 46ch; z-index: 1; }
-  .hero__actions { grid-area: 2 / 2; align-self: end; flex-wrap: nowrap; margin: 0 -12px 0 0; z-index: 1; }
+  /* the laptop takes the height the text leaves (20.25rem is the rest: nav, text, spacing and some air), so the
+     whole hero shows without scrolling. Not a size container: each letter typed in the text would then
+     restyle every voxel, and the entrance would freeze. */
+  .hero-laptop { --room: max(240px, 100svh - 20.25rem); --laptop-w: min(40vw, 36rem, var(--room) / 0.88); grid-area: 1 / 1 / 2 / -1; z-index: 0; min-height: 240px; }
+  .hero__head { grid-area: 2 / 1; align-self: end; max-width: none; z-index: 1; }
+  .hero__head .lead { max-width: 64ch; }
+  .hero__actions { grid-area: 2 / 2; align-self: end; flex-wrap: nowrap; margin: 0 calc(var(--space-sm) * -1) 0 0; z-index: 1; }
 }
-@media (max-width: 60rem) {
-  .profile-grid { grid-template-columns: 1fr; }
-  .exp-row__body { grid-template-columns: 1fr; }
-  .folder { flex-basis: 100%; }
+@media (max-width: 59.9375rem) {
+  .profile-card { --card-pad: var(--space-lg); }
+  .exp-row__body { grid-template-columns: minmax(0, 1fr); }
   .hero { min-height: auto; }
 }
-@media (max-width: 40rem) {
+@media (max-width: 39.9375rem) {
   .timeline { padding-left: 32px; }
+  .skills-folders, .profile-grid { grid-template-columns: minmax(0, 1fr); }
   .timeline__spine { left: 2px; }
   .exp-row { padding: var(--space-lg) var(--space-md); }
   .nav__actions { gap: var(--space-sm); }
   .contact-button { padding-inline: var(--space-sm); }
+}
+@media (max-width: 22.4375rem) {
+  .nav__row, .nav__actions { gap: var(--space-xs); }
+  .contact-button { padding-inline: var(--space-xs); font-size: var(--text-xs); }
+}
+
+/* tablets: narrow rings, seen from higher up so their labels stay apart */
+@media (max-width: 59.9375rem) and (min-height: 50rem) {
+  .skills-orbit__scene { --rig-x: 42deg; --rest: 27rem; }
 }
 
 /* the cat walks under the hero text, not over it */
@@ -542,22 +589,43 @@ html:has(.skills-modal[open]) { overflow: hidden; }
   .hero { padding-bottom: var(--space-2xl); }
 }
 
+/* three narrow cards: the icon goes above the label */
+@media (min-width: 40rem) and (max-width: 59.9375rem) {
+  .folder { flex-direction: column; }
+}
+
+/* Tablets and small laptops: more room for the text, so the pinned scene still fits. */
+@media (max-width: 79.9375rem) {
+  .pin-stage--active .exp-stage { --text-col: min(60%, max(50%, 68ch)); }
+}
+
+/* Portrait tablets have height to spare: the visuals sit above the text (the voxel word keeps its half
+   of the width, see .exp-word). */
+@media (min-width: 40rem) and (max-width: 79.9375rem) and (orientation: portrait) {
+  .pin-stage--active .exp-stage { grid-template-columns: minmax(0, 1fr); }
+  .section { --pin-pad: var(--space-lg); }
+  .pin-stage--active .section-head { margin-bottom: 0; }
+  .edu-stage { grid-template-columns: minmax(0, 1fr); }
+  .edu-stairs { --stairs-h: 34svh; --slab-w: calc(var(--stairs-h) * 0.26); display: block; }
+}
+
+@media (min-width: 60rem) and (orientation: portrait) {
+  .hero-laptop { --laptop-w: min(68vw, 44rem, var(--room) / 0.88); }
+}
+
 /* Laptop-height windows: the pinned scenes tighten so they still fit, instead of falling back to the
    plain list (see useScrollStage). */
 @media (min-width: 40rem) and (max-height: 58rem) {
-  .pin-stage--active .pin-stage__inner { gap: var(--space-md); padding-block: var(--space-md); }
+  .section { --pin-pad: var(--space-md); }
+  .pin-stage--active .pin-stage__inner { gap: var(--space-md); }
   .pin-stage--active .section-head { margin-bottom: 0; }
   .pin-stage--active .section-head__rule { margin-bottom: var(--space-sm); }
-  .pin-stage--active .section-head h2 { font-size: var(--text-display-s); }
-  .pin-stage--active .exp-panel > .exp-row { padding: 0; }
-  .pin-stage--active .edu-stairs { min-height: 400px; }
   .pin-stage--active .edu-list { gap: var(--space-xs); }
   .pin-stage--active .edu-row { padding-block: var(--space-md); }
 }
 @media (min-width: 40rem) and (max-height: 44rem) {
-  .pin-stage--active .section-head h2 { font-size: var(--text-3xl); }
   /* a wider text column, so the points wrap on fewer lines */
-  .pin-stage--active .exp-stage { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .pin-stage--active .exp-stage { --text-col: min(60%, max(50%, 68ch)); }
   .pin-stage--active .exp-stage .exp-row__body { gap: var(--space-md); }
   .pin-stage--active .exp-row__points { margin-bottom: var(--space-md); }
 }
