@@ -67,7 +67,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 /* -- hero -- */
 /* Phones: laptop, text, buttons, one under the other. From 60rem the laptop fills the hero
    above the text, the buttons sit bottom right (see responsive). */
-.hero { position: relative; padding-top: var(--space-xl); padding-bottom: var(--space-2xl); min-height: calc(100svh - var(--nav-height)); display: flex; }
+.hero { position: relative; padding-block: var(--space-xl); min-height: calc(100svh - var(--nav-height)); display: flex; }
 .hero__scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; color: var(--color-accent); }
 .hero__scene canvas { display: block; width: 100%; height: 100%; }
 .hero > .container { position: relative; z-index: 1; }
@@ -184,13 +184,31 @@ a:hover { text-decoration-color: var(--color-accent); }
 }
 
 /* -- section heading -- */
-.section-head { margin-bottom: var(--space-xl); }
+/* --line-t (0 to 1), set by SectionHead.tsx, follows the arrival of the section: the line grows from the
+   left, and the cat runs at its end. Without it (reduced motion) the line is whole. */
+.section-head { position: relative; margin-bottom: var(--space-xl); }
 .section-head__rule {
   display: block;
   height: var(--rule-hair);
   margin-bottom: var(--space-lg);
   background: var(--color-accent);
+  transform: scaleX(var(--line-t, 1)); transform-origin: left;
 }
+/* as wide as the run, so 100% of its own width takes the cat from one end to the other */
+.section-head__runner {
+  --cat-w: 3rem;
+  position: absolute; left: 0; bottom: 100%; width: calc(100% - var(--cat-w)); pointer-events: none;
+  transform: translateX(calc(var(--line-t, 1) * 100%));
+  opacity: 0; transition: opacity var(--dur-short) var(--ease-out);
+}
+.section-head.is-drawing .section-head__runner { opacity: 1; }
+/* 14 strides over the line; mirrored, as the tail is drawn on the right */
+.section-head__cat {
+  --stride: sin(var(--line-t, 1) * 14 * 180deg);
+  display: block; width: var(--cat-w);
+  transform: translateY(calc(var(--stride) * var(--stride) * -0.4rem)) scaleX(-1);
+}
+.section-head.is-undrawing .section-head__cat { transform: translateY(calc(var(--stride) * var(--stride) * -0.4rem)); }
 .section-head h2 { margin-bottom: 0; }
 
 .pin-stage__inner { display: flex; flex-direction: column; gap: var(--space-lg); }
@@ -510,35 +528,18 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 .reveal { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
 .js .reveal:not(.is-in-view) { opacity: 0; transform: translateY(16px); }
 
-/* -- scroll cat companion -- */
-/* Sticky, not fixed: it follows the viewport, then comes to rest on the footer's top border. */
-.scroll-cat { position: sticky; bottom: var(--space-md); z-index: var(--z-sticky); height: 0; pointer-events: none; }
-.scroll-cat__walk {
-  --cat-w: 48px;
-  position: absolute; left: var(--space-md); bottom: 0; width: var(--cat-w);
-  animation: cat-walk 52s linear infinite;
-}
-.scroll-cat__turn { animation: cat-turn 52s linear infinite; }
-.scroll-cat__art { width: 100%; height: auto; fill: var(--color-accent); filter: var(--glow-accent); transform-origin: 50% 100%; animation: cat-bob 5.9s linear infinite; }
-.scroll-cat__eye { fill: var(--color-accent-hi); transform-box: fill-box; transform-origin: 50% 100%; transition: transform var(--dur-short) var(--ease-out), fill var(--dur-short) var(--ease-out); }
-.scroll-cat__z { position: absolute; right: 100%; bottom: 60%; font: 500 var(--text-xs) / 1 var(--font-body); color: var(--color-accent); opacity: 0; }
-/* on the footer: it stops where it is, its eyes close, it breathes slowly */
-.scroll-cat.is-asleep :is(.scroll-cat__walk, .scroll-cat__turn) { animation-play-state: paused; }
-.scroll-cat.is-asleep .scroll-cat__art { animation: cat-breathe 2.8s ease-in-out infinite alternate; }
-.scroll-cat.is-asleep .scroll-cat__eye { fill: var(--color-paper-3); transform: scaleY(0.4); transition-delay: 400ms; }
-.scroll-cat.is-asleep .scroll-cat__z { animation: cat-snore 2.8s linear 900ms infinite; }
-.scroll-cat.is-asleep .scroll-cat__z + .scroll-cat__z { animation-delay: 2300ms; }
-@keyframes cat-walk {
-  0%, 8% { transform: translateX(0); }
-  42%, 50% { transform: translateX(calc(100vw - var(--cat-w) - 2 * var(--space-md))); }
-  84%, 100% { transform: translateX(0); }
-}
-@keyframes cat-turn {
-  0%, 46% { transform: scaleX(1); }
-  50%, 88% { transform: scaleX(-1); }
-  92%, 100% { transform: scaleX(1); }
-}
-@keyframes cat-bob { 50% { transform: translateY(-4px); } }
+/* -- the cat: it runs along the section titles (.section-head__runner) and sleeps on the footer -- */
+.cat { display: block; width: 100%; height: auto; fill: var(--color-accent); filter: var(--glow-accent); }
+.cat__eye { fill: var(--color-accent-hi); }
+/* no height: the cat stands on the footer's top border, at the end of the last line it drew */
+.scroll-cat { position: relative; height: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out); }
+/* only one cat at a time */
+main:has(.section-head.is-drawing) + .scroll-cat { opacity: 0; }
+.scroll-cat__bed { position: absolute; right: var(--gutter); bottom: 0; width: 3rem; }
+.scroll-cat .cat { transform-origin: 50% 100%; animation: cat-breathe 2.8s ease-in-out infinite alternate; }
+.scroll-cat .cat__eye { fill: var(--color-paper-3); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.4); }
+.scroll-cat__z { position: absolute; right: 100%; bottom: 60%; font: 500 var(--text-xs) / 1 var(--font-body); color: var(--color-accent); opacity: 0; animation: cat-snore 2.8s linear infinite; }
+.scroll-cat__z + .scroll-cat__z { animation-delay: 1400ms; }
 @keyframes cat-breathe { to { transform: scaleY(0.93); } }
 @keyframes cat-snore {
   from { opacity: 0; transform: translate(4px, 0); }
@@ -551,7 +552,7 @@ html:has(.skills-modal[open]) { overflow: hidden; }
   .edu-stage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
   .edu-stairs { display: block; }
   #skills .section-head { margin-bottom: var(--space-lg); }
-  .hero { padding-block: var(--space-lg) var(--space-xl); }
+  .hero { padding-top: var(--space-lg); }
   .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-lg) var(--gap-columns); }
   /* the laptop takes the height the text leaves (20.25rem is the rest: nav, text, spacing and some air), so the
      whole hero shows without scrolling. Not a size container: each letter typed in the text would then
@@ -582,11 +583,6 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 /* tablets: narrow rings, seen from higher up so their labels stay apart */
 @media (max-width: 59.9375rem) and (min-height: 50rem) {
   .skills-orbit__scene { --rig-x: 42deg; --rest: 27rem; }
-}
-
-/* the cat walks under the hero text, not over it */
-@media (min-width: 75rem) {
-  .hero { padding-bottom: var(--space-2xl); }
 }
 
 /* three narrow cards: the icon goes above the label */
