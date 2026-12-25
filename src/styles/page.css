@@ -628,6 +628,10 @@ main:has(.section-head.is-drawing) + .scroll-cat { opacity: 0; }
 }
 
 /* -- system preferences -- */
+/* Forced colours drop the accent and the shadow of the active language: a real border shows it. */
+@media (forced-colors: active) {
+  .lang-toggle__option.is-active { border-bottom: 3px solid Highlight; }
+}
 @media (prefers-contrast: more) {
   :root { --color-muted: oklch(80% 0.04 225); --color-rule: oklch(48% 0.04 225); --color-rule-2: oklch(60% 0.05 225); }
   .nav, .skills-modal { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
