@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '../utils/motion'
 
 // Margin, in grid units, kept around the widest word so the perspective never clips it.
 const SIDE_MARGIN = 3
-const MAX_PITCH = 19
+const MAX_PITCH = 28
 // Room above and below the word for the voxels in flight, as a share of its box (see .exp-word).
 const BLEED = 0.25
 

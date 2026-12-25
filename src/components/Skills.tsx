@@ -35,7 +35,7 @@ export function Skills() {
   }
 
   return (
-    <section className="section section--band" id="skills" aria-labelledby="skills-head">
+    <section className="section" id="skills" aria-labelledby="skills-head">
       <div className="container">
         <SectionHead id="skills-head">{ui.headingSkills}</SectionHead>
         <SkillsOrbit skills={skills} focused={focused} />
@@ -79,9 +79,7 @@ function SkillFolder({
   onOpen: () => void
 }) {
   const { ref, inView } = useReveal<HTMLLIElement>()
-  const icon = (
-    <Icon name="folder" size={36} />
-  )
+  const icon = <Icon name="folder" />
   return (
     <li
       ref={ref}

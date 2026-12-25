@@ -1,3 +1,6 @@
+// Below this width there is no cat.
+export const CAT_NARROW_QUERY = '(max-width: 74.9375rem)'
+
 // 11x8 pixel grid: 0 empty, 1 body, 2 eye. Cols 9-10 are the curled tail.
 export const CAT_BITMAP = [
   '01000001000',
