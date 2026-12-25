@@ -26,7 +26,6 @@ main:focus { outline: none; }
 }
 .stack li::before { content: "["; color: var(--color-muted); }
 .stack li::after { content: "]"; color: var(--color-muted); }
-.stack li:hover { border-color: var(--color-accent); color: var(--color-ink); }
 
 a { text-decoration-color: var(--color-rule-2); text-underline-offset: 0.2em; }
 a:hover { text-decoration-color: var(--color-accent); }
