@@ -448,7 +448,9 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 .edu-list { display: flex; flex-direction: column; gap: var(--space-md); }
 .edu-row {
   padding: var(--space-lg) 0 var(--space-lg) var(--space-md);
-  box-shadow: inset var(--rule-hair) 0 0 color-mix(in oklab, var(--color-accent) calc(var(--focus) * 100%), var(--color-rule));
+  /* drawn as a background: an inset shadow leaves a line under the row while it moves by part of a pixel */
+  --mark: color-mix(in oklab, var(--color-accent) calc(var(--focus) * 100%), var(--color-rule));
+  background: linear-gradient(var(--mark), var(--mark)) left / var(--rule-hair) 100% no-repeat;
   opacity: var(--t);
   transform: translateY(calc((1 - var(--t)) * 16px));
 }
