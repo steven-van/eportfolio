@@ -1,0 +1,59 @@
+/* -- sections -- */
+/* --pin-pad: what a pinned scene keeps above and below itself; its section only adds the rest, so every
+   title sits at --section-gap from the top of its section. */
+.section { --pin-pad: var(--space-xl); position: relative; padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
+.section:has(.pin-stage--active) { padding-block: calc(var(--section-gap) - var(--pin-pad)); }
+
+/* Tall windows: --air (what the window has to spare, up to 8rem) goes below Skills and between the cards
+   of Profile, the two sections that are not pinned. Each one still shows whole: the orbit takes its own
+   share (see .skills-orbit__scene). */
+@media (min-width: 40rem) {
+  :is(#skills, #profile) { --air: clamp(0rem, 100svh - 56rem, 8rem); }
+  #skills { padding-bottom: calc(var(--section-gap) + var(--air) / 2); }
+  #profile .profile-grid { row-gap: calc(var(--gap-columns) + var(--air) / 4); }
+  #profile .profile-card { padding-block: calc(var(--card-pad) + var(--air) / 4); }
+}
+
+/* -- section heading -- */
+/* --line-t (0 to 1), set by SectionHead.tsx, follows the arrival of the section: the line grows from the
+   left, and the cat runs at its end. Without it (reduced motion) the line is whole. */
+.section-head { position: relative; margin-bottom: var(--space-xl); }
+.section-head__rule {
+  display: block;
+  height: var(--rule-hair);
+  margin-bottom: var(--space-lg);
+  background: var(--color-accent);
+  transform: scaleX(var(--line-t, 1)); transform-origin: left;
+}
+/* as wide as the run, so 100% of its own width takes the cat from one end to the other */
+.section-head__runner {
+  --cat-w: 3rem;
+  position: absolute; left: 0; bottom: 100%; width: calc(100% - var(--cat-w)); pointer-events: none;
+  transform: translateX(calc(var(--line-t, 1) * 100%));
+  opacity: 0; transition: opacity var(--dur-short) var(--ease-out);
+}
+.section-head.is-drawing .section-head__runner { opacity: 1; }
+/* 14 strides over the line; mirrored, as the tail is drawn on the right */
+.section-head__cat {
+  --stride: sin(var(--line-t, 1) * 14 * 180deg);
+  display: block; width: var(--cat-w);
+  transform: translateY(calc(var(--stride) * var(--stride) * -0.4rem)) scaleX(var(--facing, -1));
+}
+.section-head.is-undrawing .section-head__cat { --facing: 1; }
+
+.pin-stage__inner { display: flex; flex-direction: column; gap: var(--space-lg); }
+.pin-stage--active .pin-stage__inner { position: sticky; top: var(--nav-height); padding-block: var(--pin-pad); }
+
+/* -- timeline -- */
+.timeline { position: relative; padding-left: 48px; }
+.timeline__spine { position: absolute; left: 3px; top: 10px; bottom: 10px; width: var(--rule-hair); background: var(--color-rule-2); }
+.timeline__spine-fill { position: absolute; inset: 0; background: var(--color-ink-2); transform-origin: top; transform: scaleY(var(--progress, 1)); will-change: transform; }
+.timeline__dot { position: absolute; left: -3px; top: calc(var(--dot-pos, 0) * 100%); width: 7px; height: 7px; background: var(--color-rule-2); outline: 3px solid var(--color-paper); transition: background-color var(--dur-short) var(--ease-out); }
+.timeline__dot.is-active { background: var(--color-accent); }
+.timeline__dot.is-active::after { content: ""; position: absolute; inset: -5px; border: var(--rule-hair) solid var(--color-accent); border-radius: 50%; opacity: 0.8; animation: dot-ring var(--dur-long) var(--ease-out) forwards; }
+@keyframes dot-ring { to { transform: scale(1.8); opacity: 0; } }
+
+/* On large windows the text of the pinned scenes and of the profile grows: 1vw keeps the 68ch of an
+   experience within a half, 1.83svh keeps the scene within the window. */
+.pin-stage--active :is(.exp-stage, .edu-stage), .profile-grid { font-size: max(1rem, min(1vw, 1.83svh)); }
+.pin-stage--active :is(.exp-panel, .edu-list), .profile-grid { --text-sm: 0.875em; }

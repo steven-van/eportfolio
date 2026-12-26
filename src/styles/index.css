@@ -1,0 +1,15 @@
+/* The order matters: responsive.css overrides the sections, so it stays last. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./shared.css";
+@import "./nav.css";
+@import "./hero.css";
+@import "./section.css";
+@import "./experience.css";
+@import "./voxel.css";
+@import "./skills.css";
+@import "./education.css";
+@import "./profile.css";
+@import "./footer.css";
+@import "./cat.css";
+@import "./responsive.css";
