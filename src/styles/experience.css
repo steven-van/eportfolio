@@ -29,7 +29,7 @@
 .exp-word { display: none; }
 .pin-stage--active .exp-word {
   display: block; position: relative;
-  width: 100%; max-width: min(50cqw, 68ch); justify-self: center;
+  width: 100%; max-width: min(var(--word-w, 50cqw), 68ch); justify-self: center;
   aspect-ratio: var(--word-cols) / calc(var(--word-rows) + 4);
   filter: var(--glow-accent);
 }
