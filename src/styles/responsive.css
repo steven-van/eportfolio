@@ -27,7 +27,7 @@
   .skills-folders, .languages { grid-template-columns: minmax(0, 1fr); }
   .profile-body { --voxel: calc(min(20vw, 6rem) / 12); }
   .timeline__spine { left: 2px; }
-  .exp-row { padding: var(--space-lg) var(--space-md); }
+  .exp-row { padding: var(--space-lg) 0; }
   .nav__actions { gap: var(--space-sm); }
   .contact-button { padding-inline: var(--space-sm); }
 }
