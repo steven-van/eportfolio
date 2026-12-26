@@ -1,4 +1,5 @@
 /* The order matters: responsive.css overrides the sections, so it stays last. */
+@import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";
 @import "./shared.css";
