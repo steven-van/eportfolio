@@ -6,7 +6,7 @@ import { useScrollStage } from '../hooks/useScrollStage'
 import { PinStage } from './PinStage'
 
 // The list is newest-first; the staircase and the reveal build up from the oldest degree.
-// Both are scrubbed by the progress of the pinned scroll stage (`--stage-t`), see page.css.
+// Both are scrubbed by the progress of the pinned scroll stage (`--stage-t`), see education.css.
 const stepOf = (index: number, count: number) => count - 1 - index
 
 // Decorative isometric staircase: one slab per degree, oldest on the lowest step.

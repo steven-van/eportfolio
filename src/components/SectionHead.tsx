@@ -8,7 +8,7 @@ import { Cat } from './Cat'
 import { CAT_NARROW_QUERY } from '../pixel/catBitmap'
 
 // A section title under its line. As the section scrolls in, a cat runs from left to right and draws
-// the line behind it (`--line-t`, see page.css); on narrow screens the line draws itself.
+// the line behind it (`--line-t`, see section.css); on narrow screens the line draws itself.
 export function SectionHead({ id, children }: { id: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const drawn = !useMediaQuery(REDUCED_MOTION_QUERY)

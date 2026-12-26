@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 const FACES = ['front', 'top', 'left', 'right', 'back', 'bottom'] as const
 export type VoxelFace = (typeof FACES)[number]
 
-// One cube of a voxel sculpture, placed by --x/--y/--z on its rig (see .vox in page.css).
+// One cube of a voxel sculpture, placed by --x/--y/--z on its rig (see voxel.css).
 // `culled` faces get a class so a scene can hide them while they are covered by neighbours.
 export function Voxel({
   culled,

@@ -1,4 +1,4 @@
-// Draws voxels on a 2D canvas, with the same look as the CSS cubes of page.css (.vox): shaded
+// Draws voxels on a 2D canvas, with the same look as the CSS cubes of voxel.css: shaded
 // opaque faces with an accent outline. One canvas stays smooth where hundreds of 3D elements do not.
 
 // Position in grid units, rotation in radians, `hop` in px along the cube's own depth axis.

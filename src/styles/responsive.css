@@ -1,0 +1,88 @@
+/* -- responsive -- */
+@media (min-width: 60rem) {
+  .edu-stage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
+  .edu-stairs { display: block; }
+  #skills .section-head { margin-bottom: var(--space-lg); }
+  .hero { padding-top: var(--space-lg); }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-lg) var(--gap-columns); }
+  /* the laptop takes the height the text leaves (20.25rem is the rest: nav, text, spacing and some air), so the
+     whole hero shows without scrolling. Not a size container: each letter typed in the text would then
+     restyle every voxel, and the entrance would freeze. */
+  .hero-laptop { --room: max(240px, 100svh - 20.25rem); --laptop-w: min(40vw, 36rem, var(--room) / 0.88); grid-area: 1 / 1 / 2 / -1; z-index: 0; min-height: 240px; }
+  .hero__head { grid-area: 2 / 1; align-self: end; max-width: none; z-index: 1; }
+  .hero__head .lead { max-width: 64ch; }
+  .hero__actions { grid-area: 2 / 2; align-self: end; flex-wrap: nowrap; margin: 0 calc(var(--space-sm) * -1) 0 0; z-index: 1; }
+}
+@media (max-width: 59.9375rem) {
+  .profile-card { --card-pad: var(--space-lg); }
+  .exp-row__body { grid-template-columns: minmax(0, 1fr); }
+  .hero { min-height: auto; }
+}
+@media (max-width: 39.9375rem) {
+  .timeline { padding-left: 32px; }
+  .skills-folders, .profile-grid { grid-template-columns: minmax(0, 1fr); }
+  .timeline__spine { left: 2px; }
+  .exp-row { padding: var(--space-lg) var(--space-md); }
+  .nav__actions { gap: var(--space-sm); }
+  .contact-button { padding-inline: var(--space-sm); }
+}
+@media (max-width: 22.4375rem) {
+  .nav__row, .nav__actions { gap: var(--space-xs); }
+  .contact-button { padding-inline: var(--space-xs); font-size: var(--text-xs); }
+}
+
+/* tablets: narrow rings, seen from higher up so their labels stay apart */
+@media (max-width: 59.9375rem) and (min-height: 50rem) {
+  .skills-orbit__scene { --rig-x: 42deg; --rest: 27rem; }
+}
+
+/* three narrow cards: the icon goes above the label */
+@media (min-width: 40rem) and (max-width: 59.9375rem) {
+  .folder { flex-direction: column; }
+}
+
+/* Tablets and small laptops: more room for the text, so the pinned scene still fits. */
+@media (max-width: 79.9375rem) {
+  .pin-stage--active .exp-stage { --text-col: min(60%, max(50%, 68ch)); }
+}
+
+/* Portrait tablets have height to spare: the visuals sit above the text (the voxel word keeps its half
+   of the width, see .exp-word). */
+@media (min-width: 40rem) and (max-width: 79.9375rem) and (orientation: portrait) {
+  .pin-stage--active .exp-stage { grid-template-columns: minmax(0, 1fr); }
+  .section { --pin-pad: var(--space-lg); }
+  .pin-stage--active .section-head { margin-bottom: 0; }
+  .edu-stage { grid-template-columns: minmax(0, 1fr); }
+  .edu-stairs { --stairs-h: 34svh; --slab-w: calc(var(--stairs-h) * 0.26); display: block; }
+}
+
+@media (min-width: 60rem) and (orientation: portrait) {
+  .hero-laptop { --laptop-w: min(68vw, 44rem, var(--room) / 0.88); }
+}
+
+/* Laptop-height windows: the pinned scenes tighten so they still fit, instead of falling back to the
+   plain list (see useScrollStage). */
+@media (min-width: 40rem) and (max-height: 58rem) {
+  .section { --pin-pad: var(--space-md); }
+  .pin-stage--active .pin-stage__inner { gap: var(--space-md); }
+  .pin-stage--active .section-head { margin-bottom: 0; }
+  .pin-stage--active .section-head__rule { margin-bottom: var(--space-sm); }
+  .pin-stage--active .edu-list { gap: var(--space-xs); }
+  .pin-stage--active .edu-row { padding-block: var(--space-md); }
+}
+@media (min-width: 40rem) and (max-height: 44rem) {
+  /* a wider text column, so the points wrap on fewer lines */
+  .pin-stage--active .exp-stage { --text-col: min(60%, max(50%, 68ch)); }
+  .pin-stage--active .exp-stage .exp-row__body { gap: var(--space-md); }
+  .pin-stage--active .exp-row__points { margin-bottom: var(--space-md); }
+}
+
+/* -- system preferences -- */
+/* Forced colours drop the accent and the shadow of the active language: a real border shows it. */
+@media (forced-colors: active) {
+  .lang-toggle__option.is-active { border-bottom: 3px solid Highlight; }
+}
+@media (prefers-contrast: more) {
+  :root { --color-muted: oklch(80% 0.04 225); --color-rule: oklch(48% 0.04 225); --color-rule-2: oklch(60% 0.05 225); }
+  .nav, .skills-modal { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
