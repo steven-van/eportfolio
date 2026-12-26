@@ -60,11 +60,16 @@ export const fr = {
       tag: 'BAC',
     },
   },
-  languages: [
-    { label: 'Français', detail: 'langue maternelle' },
-    { label: 'Anglais', detail: 'C1' },
-    { label: 'Japonais', detail: 'N5' },
-  ],
-  engagement: 'Mentorat avec Article 1, association française engagée pour l’égalité des chances.',
-  interests: ['Taekwondo', 'Escalade', 'Course à pied', 'Sport en salle', 'Apprentissage de langues'],
+  languages: {
+    french: { label: 'Français', level: 'langue maternelle' },
+    english: { label: 'Anglais', level: 'C1' },
+    japanese: { label: 'Japonais', level: 'N5' },
+  },
+  interests: {
+    taekwondo: 'Taekwondo',
+    climbing: 'Escalade',
+    running: 'Course à pied',
+    gym: 'Sport en salle',
+    languages: 'Apprentissage de langues',
+  },
 } satisfies LocalizedCv

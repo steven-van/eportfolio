@@ -1,9 +1,26 @@
-/* -- profile (languages, certifications, volunteering, interests) -- */
-.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
-.profile-card { --card-pad: var(--space-xl); border: var(--rule-hair) solid var(--color-rule); padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--space-sm); background: var(--color-paper-2); }
-.profile-card h3 { font: 500 1em var(--font-body); color: var(--color-muted); margin: 0; }
-.fact-list { margin: 0; }
-.fact-list__row { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-2xs); }
-.fact-list__row dt { font-weight: 500; }
-.fact-list__row dd { margin: 0; color: var(--color-muted); text-align: right; }
-.fact-list--plain { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-2xs); }
+/* -- profile: a greeting in voxels per language, then the interests as pixel figures -- */
+/* one voxel size for both; 1vw: a figure is always narrower than its column */
+.profile-body { --voxel: min(1vw, clamp(5rem, 15svh, 10rem) / 12); }
+/* the line stops at the middle of the page, so it does not read as the line of a section */
+.profile-body h3 { width: 50%; min-width: max-content; max-width: none; margin-bottom: var(--space-lg); padding-bottom: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-accent); font: 500 1em var(--font-body); color: var(--color-muted); }
+.languages + h3 { margin-top: var(--space-xl); }
+.languages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg) clamp(var(--space-lg), 4vw, 4rem); margin: 0; }
+.languages dt { font-weight: 500; }
+.languages dd { margin: 0; color: var(--color-ink-2); }
+:is(.greeting, .figure) { height: auto; fill: var(--color-accent); filter: var(--glow-accent); }
+.greeting { width: min(100%, var(--voxel) * var(--cols)); margin-bottom: var(--space-md); overflow: visible; }
+.interests { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.interests li { display: flex; flex-direction: column; }
+.interests__label { padding: var(--space-sm) var(--space-2xs) 0; font-size: var(--text-sm); text-align: center; hyphens: auto; color: var(--color-ink-2); }
+.figure { width: calc(var(--voxel) * var(--cols)); margin-inline: auto; }
+.figure__gear { fill: var(--color-muted); }
+.figure__pose + .figure__pose { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .languages > :hover .greeting rect { animation: greeting-voxel 500ms var(--ease-out) var(--d) backwards; }
+  .interests li:hover .figure__pose { animation: figure-pose 700ms linear infinite; }
+  .interests li:hover .figure__pose + .figure__pose { animation-direction: reverse; }
+}
+/* in voxels of the drawing */
+@keyframes greeting-voxel { from { opacity: 0; transform: translateY(-1.5px); } }
+/* no in-between: the figure jumps from one pose to the other */
+@keyframes figure-pose { from, 49.99% { opacity: 0; } 50%, to { opacity: 1; } }

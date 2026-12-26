@@ -14,13 +14,17 @@
   .hero__actions { grid-area: 2 / 2; align-self: end; flex-wrap: nowrap; margin: 0 calc(var(--space-sm) * -1) 0 0; z-index: 1; }
 }
 @media (max-width: 59.9375rem) {
-  .profile-card { --card-pad: var(--space-lg); }
   .exp-row__body { grid-template-columns: minmax(0, 1fr); }
   .hero { min-height: auto; }
 }
 @media (max-width: 39.9375rem) {
   .timeline { padding-left: 32px; }
-  .skills-folders, .profile-grid { grid-template-columns: minmax(0, 1fr); }
+  .skills-folders, .languages { grid-template-columns: minmax(0, 1fr); }
+  /* three figures, then two, each row over the full width */
+  .interests { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: var(--space-lg); }
+  .interests li { grid-column: span 2; }
+  .interests li:nth-child(n + 4) { grid-column: span 3; }
+  .profile-body { --voxel: calc(min(20vw, 6rem) / 12); }
   .timeline__spine { left: 2px; }
   .exp-row { padding: var(--space-lg) var(--space-md); }
   .nav__actions { gap: var(--space-sm); }
