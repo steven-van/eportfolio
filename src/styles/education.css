@@ -1,12 +1,14 @@
 /* -- education: staircase + list, built while the scene is pinned -- */
 /* --stage-t (0 to 1) is the progress of the pinned scene (useScrollStage); each step derives its own
-   progress --t from it. Off the pinned scene (mobile, reduced motion) it is absent: all is in place. */
-.edu-stage { --focus-rise: 0.15; --focus-linger: 0.4; display: grid; gap: var(--gap-columns); }
+   progress --t from it. Off the pinned scene (mobile, reduced motion) it is absent: all is in place.
+   The first step is there from the start, and the last one lands at --built, so the whole scene is
+   seen before it leaves. */
+.edu-stage { --built: 0.8; --focus-rise: 0.15; --focus-linger: 0.4; display: grid; gap: var(--gap-columns); }
 /* The blue marker comes in during the first part of its stair's rise, then lingers into the
    next stair's rise before fading out, so consecutive steps crossfade instead of cutting.
    Off the pinned stage --stage-t defaults to 1, so only the newest item stays lit. */
 .edu-stage :is(.edu-row, .edu-slab) {
-  --u: calc(var(--stage-t, 1) * var(--count) - var(--step));
+  --u: calc(1 + min(1, var(--stage-t, 1) / var(--built)) * (var(--count) - 1) - var(--step));
   --t: clamp(0, var(--u), 1);
   --focus: min(
     clamp(0, calc(var(--u) / var(--focus-rise)), 1),
