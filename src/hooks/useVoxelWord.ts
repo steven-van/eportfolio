@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { layoutVoxelWord, WORD_ROWS } from '../components/voxelFont'
-import { drawVoxels, readVoxelPalette, type Voxel, type VoxelPalette } from '../components/voxelCanvas'
+import { layoutVoxelWord, WORD_ROWS } from '../voxel/voxelFont'
+import { drawVoxels, readVoxelPalette, type Voxel, type VoxelPalette } from '../voxel/voxelCanvas'
 import { prefersReducedMotion } from '../utils/motion'
 
 // Margin, in grid units, kept around the widest word so the perspective never clips it.

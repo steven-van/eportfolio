@@ -1,4 +1,4 @@
-import { CAT_BITMAP } from './catBitmap'
+import { CAT_BITMAP } from '../pixel/catBitmap'
 
 const pixels = (match: (cell: string) => boolean) =>
   CAT_BITMAP.flatMap((row, y) => [...row].flatMap((cell, x) => (match(cell) ? [{ x, y }] : [])))

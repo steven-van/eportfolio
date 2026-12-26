@@ -15,7 +15,7 @@ import {
   PIXEL_ON_MS,
   SCATTER,
   type Part,
-} from './laptopModel'
+} from '../voxel/laptopModel'
 import { Voxel } from './Voxel'
 
 const RIG_STYLE = { '--cols': COLS } as CSSProperties
