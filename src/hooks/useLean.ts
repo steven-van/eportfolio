@@ -1,22 +1,22 @@
 import { useEffect, type RefObject } from 'react'
 import { hasFinePointer, prefersReducedMotion } from '../utils/motion'
 
-// Lean toward the pointer, in degrees at the edge of the viewport, and the share of the gap
+// Lean toward the pointer, in radians at the edge of the viewport, and the share of the gap
 // closed per 60 Hz frame (scaled to the real frame time, so 120 Hz screens ease the same).
-const LEAN_X_DEG = 5
-const LEAN_Y_DEG = 12
+const LEAN_X = (5 * Math.PI) / 180
+const LEAN_Y = (12 * Math.PI) / 180
 const LEAN_EASE = 0.08
 const FRAME_MS = 1000 / 60
 const clamp = (v: number) => Math.min(1, Math.max(-1, v))
 
-// The laptop leans toward the pointer, on devices with a fine pointer and motion allowed.
+// The laptop leans toward the pointer, on devices with a fine pointer and motion allowed: `leanTo` gets
+// its two rotations, in radians, at each frame of the way.
 // The target is the pointer's offset from the laptop's centre, a viewport half being 1; it
 // returns to 0 when the pointer leaves the window or the laptop is off screen.
-export function useLean(sceneRef: RefObject<HTMLElement | null>, stageRef: RefObject<HTMLElement | null>) {
+export function useLean(sceneRef: RefObject<HTMLElement | null>, leanTo: (x: number, y: number) => void) {
   useEffect(() => {
     const scene = sceneRef.current
-    const stage = stageRef.current
-    if (!scene || !stage) return
+    if (!scene) return
     if (!hasFinePointer() || prefersReducedMotion()) return
 
     const pointer = { x: 0, y: 0, inside: false }
@@ -41,7 +41,7 @@ export function useLean(sceneRef: RefObject<HTMLElement | null>, stageRef: RefOb
       last = now
       lean.x += (target.x - lean.x) * k
       lean.y += (target.y - lean.y) * k
-      stage.style.transform = `rotateX(${(lean.y * LEAN_X_DEG).toFixed(2)}deg) rotateY(${(lean.x * LEAN_Y_DEG).toFixed(2)}deg)`
+      leanTo(lean.y * LEAN_X, lean.x * LEAN_Y)
       const moving = Math.abs(target.x - lean.x) + Math.abs(target.y - lean.y) > 0.001
       frame = moving ? requestAnimationFrame(tick) : 0
     }
@@ -69,5 +69,5 @@ export function useLean(sceneRef: RefObject<HTMLElement | null>, stageRef: RefOb
       window.removeEventListener('pointerout', onOut)
       cancelAnimationFrame(frame)
     }
-  }, [sceneRef, stageRef])
+  }, [sceneRef, leanTo])
 }

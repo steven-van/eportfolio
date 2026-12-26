@@ -47,56 +47,17 @@
   width: calc(var(--laptop-w) * 1.1); height: calc(var(--laptop-w) * 0.82);
   padding: 0; border: 0; background: none; color: inherit;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  perspective: calc(var(--laptop-w) * 3);
   transition: transform var(--dur-short) var(--ease-out);
 }
 /* lifts under the pointer, so it reads as something to click */
 @media (hover: hover) and (pointer: fine) {
   .hero-laptop__toggle:hover { transform: translateY(-4px); }
 }
-.hero-laptop__rig {
-  --pitch: calc(var(--laptop-w) / var(--cols));
-  --vox: calc(var(--pitch) - 2px);
-  --half: calc(var(--vox) / 2);
-  /* the lid rises above the base's centre, so the rig sits a little low to centre the whole */
-  position: absolute; left: 50%; top: calc(50% + var(--pitch) * 0.6);
-  transform-style: preserve-3d;
-  transform: rotateX(-20deg);
-  /* only the button's own box takes clicks, never a voxel flying over the hero text */
+/* Wider and taller than the button, so the voxels in flight are not cut off (drawn by useVoxelLaptop.ts).
+   Only the button's own box takes clicks, never a voxel flying over the hero text. */
+.hero-laptop__canvas {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--laptop-w) * var(--canvas-cols)); height: calc(var(--laptop-w) * var(--canvas-rows));
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
-/* The stage takes the lean toward the pointer, set by HeroLaptop.tsx. */
-.hero-laptop__stage { position: absolute; transform-style: preserve-3d; }
-/* The lid's frame sits on the hinge; its voxels are placed in that frame (see HeroLaptop.tsx). */
-.hero-laptop__lid {
-  --lid-pivot: translate3d(0, calc(var(--hinge-y) * var(--pitch)), calc(var(--hinge-z) * var(--pitch)));
-  position: absolute; transform-style: preserve-3d;
-  transform: var(--lid-pivot) rotateX(var(--lid-deg));
-}
-@keyframes hero-lid-open { from { transform: var(--lid-pivot) rotateX(-90deg); } }
-
-/* Entrance, all `backwards` so nothing holds once played: the base drops in row by row,
-   the lid fades in closed and opens, then the screen pixels light up (--d per voxel).
-   Faces that are never seen meanwhile (all undersides, the lid's inner faces) are left out. */
-.is-entering .hero-laptop__lid { animation: hero-lid-open var(--lid-ms) var(--ease-in-out) var(--lid-at) backwards; }
-.is-entering .hero-laptop__stage > .vox > .vox__cube { animation: hero-vox-drop 700ms var(--ease-out) var(--d) backwards; }
-.is-entering .hero-laptop__stage > .vox .vox__face:not(.vox__face--bottom) { animation: hero-vox-in var(--dur-short) var(--ease-out) var(--d) backwards; }
-.is-entering .hero-laptop__lid .vox__face:not(.vox__face--culled) { animation: hero-vox-in var(--dur-short) var(--ease-out) calc(var(--lid-at) - 240ms) backwards; }
-.is-entering .hero-laptop__lid [data-kind="lit"] .vox__face--front:not(.vox__face--culled) {
-  animation:
-    hero-vox-in var(--dur-short) var(--ease-out) calc(var(--lid-at) - 240ms) backwards,
-    hero-pixel-on var(--pixel-ms) steps(1) var(--d) backwards;
-}
-@keyframes hero-vox-drop { from { transform: translateY(calc(-9 * var(--pitch))); } }
-@keyframes hero-vox-in { from { opacity: 0; } }
-@keyframes hero-pixel-on { from { background-color: var(--color-paper); border-color: var(--color-rule-2); } }
-
-/* Laptop materials, dropped while the voxels form the tag. */
-.hero-laptop__toggle[aria-pressed="false"] [data-kind="key"] .vox__face--top { background: color-mix(in oklab, var(--color-accent) 12%, var(--color-paper)); }
-.hero-laptop__toggle[aria-pressed="false"] [data-kind="key-alt"] .vox__face--top { background: color-mix(in oklab, var(--color-accent) 24%, var(--color-paper)); }
-.hero-laptop__toggle[aria-pressed="false"] [data-kind="pad"] .vox__face--top { background: color-mix(in oklab, var(--color-accent) 18%, var(--color-paper-2)); }
-.hero-laptop__toggle[aria-pressed="false"] [data-kind="screen"] .vox__face--front { background: var(--color-paper); border-color: var(--color-rule-2); }
-.hero-laptop__toggle[aria-pressed="false"] [data-kind="lit"] .vox__face--front { background: var(--color-accent-hi); border-color: var(--color-accent-hi); }
-/* Once the laptop has settled, faces covered by a neighbour are not drawn (about 2 in 3). */
-.hero-laptop__toggle.is-settled .vox__face--culled,
-.hero-laptop__toggle.is-entering :is(.vox__face--bottom, .hero-laptop__lid .vox__face--culled) { visibility: hidden; }
