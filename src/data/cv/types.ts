@@ -1,6 +1,8 @@
 export type ExperienceId = 'loreal' | 'easyvista' | 'waldata' | 'beyowi'
 export type EducationId = 'efrei' | 'iut' | 'bac'
 export type SkillGroupId = 'frameworks' | 'languages' | 'tools'
+export type LanguageId = 'french' | 'english' | 'japanese'
+export type InterestId = 'taekwondo' | 'climbing' | 'running' | 'gym' | 'languages'
 
 export type Experience = {
   id: ExperienceId
@@ -33,18 +35,15 @@ export type Cv = {
   experiences: Experience[]
   skills: SkillGroup[]
   education: Education[]
-  languages: { label: string; detail: string }[]
-  certifications: string[]
-  engagement: string
-  interests: string[]
+  languages: { id: LanguageId; greeting: string; label: string; level: string; certifications: string[] }[]
+  interests: { id: InterestId; label: string }[]
 }
 
 // The translated part of the CV. Shared facts (profile, companies, stacks,
-// schools, periods, skills) live in shared.ts and are merged back in index.ts.
+// schools, periods, skills, greetings, certifications) live in shared.ts and are merged back in index.ts.
 export type LocalizedCv = {
   experiences: Record<ExperienceId, { title: string; contract: string; period: string; points: string[] }>
   education: Record<EducationId, { degree: string; tag: string }>
-  languages: { label: string; detail: string }[]
-  engagement: string
-  interests: string[]
+  languages: Record<LanguageId, { label: string; level: string }>
+  interests: Record<InterestId, string>
 }

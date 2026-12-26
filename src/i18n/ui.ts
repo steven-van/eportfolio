@@ -1,13 +1,12 @@
 import type { Lang } from './lang'
 
 const fr = {
-  metaTitle: 'Steven Van — Développeur fullstack',
   metaDescription: 'Steven Van, développeur fullstack React, TypeScript et Node.js. Expérience, compétences et formation.',
   skipToContent: 'Aller au contenu',
   contactCopied: 'Copié',
   navHome: 'accueil',
   contact: 'Contacter',
-  heroHeadline: "Steven VAN",
+  heroHeadline: 'Steven VAN',
   heroLead: 'Ingénieur logiciel diplômé de l’EFREI Paris, plusieurs expériences en entreprise entre alternance, stage et prestation',
   heroLaptopMorph: 'Transformer l’ordinateur en balise de code',
   heroMail: 'Écrire un e-mail',
@@ -16,8 +15,6 @@ const fr = {
   headingEducation: 'Formation',
   headingProfile: 'Profil',
   profileLanguages: 'Langues',
-  profileCertifications: 'Certifications',
-  profileEngagement: 'Engagement',
   profileInterests: 'Centres d’intérêt',
   skillFrameworks: 'Frameworks',
   skillLanguages: 'Langages',
@@ -28,7 +25,6 @@ const fr = {
 type Ui = { [K in keyof typeof fr]: string }
 
 const en = {
-  metaTitle: 'Steven Van — Fullstack Developer',
   metaDescription: 'Steven Van, fullstack developer working with React, TypeScript and Node.js. Experience, skills and education.',
   skipToContent: 'Skip to content',
   contactCopied: 'Copied',
@@ -43,8 +39,6 @@ const en = {
   headingEducation: 'Education',
   headingProfile: 'Profile',
   profileLanguages: 'Languages',
-  profileCertifications: 'Certifications',
-  profileEngagement: 'Volunteering',
   profileInterests: 'Interests',
   skillFrameworks: 'Frameworks',
   skillLanguages: 'Languages',

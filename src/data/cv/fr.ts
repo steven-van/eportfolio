@@ -15,7 +15,7 @@ export const fr = {
     },
     easyvista: {
       title: 'Développeur front-end',
-      contract: "Contrat d'apprentissage",
+      contract: 'Contrat d’apprentissage',
       period: 'septembre 2022 – août 2025',
       points: [
         'Migré progressivement les interfaces SaaS ITSM d’AngularJS vers React et TypeScript.',
@@ -36,7 +36,7 @@ export const fr = {
     },
     beyowi: {
       title: 'Développeur web & mobile',
-      contract: "Contrat d'apprentissage",
+      contract: 'Contrat d’apprentissage',
       period: 'octobre 2020 – août 2021',
       points: [
         'Réalisé un site responsive et animé pour une campagne de prévention santé, optimisé après audit de performance.',
@@ -48,7 +48,7 @@ export const fr = {
   },
   education: {
     efrei: {
-      degree: "Diplôme d'ingénieur – Logiciels et systèmes d'information",
+      degree: 'Diplôme d’ingénieur – Logiciels et systèmes d’information',
       tag: 'ING',
     },
     iut: {
@@ -60,11 +60,16 @@ export const fr = {
       tag: 'BAC',
     },
   },
-  languages: [
-    { label: 'Français', detail: 'langue maternelle' },
-    { label: 'Anglais', detail: 'C1' },
-    { label: 'Japonais', detail: 'N5' },
-  ],
-  engagement: 'Mentorat avec Article 1, association française engagée pour l’égalité des chances.',
-  interests: ['Taekwondo', 'Escalade', 'Course à pied', 'Sport en salle', 'Apprentissage de langues'],
+  languages: {
+    french: { label: 'Français', level: 'langue maternelle' },
+    english: { label: 'Anglais', level: 'C1' },
+    japanese: { label: 'Japonais', level: 'N5' },
+  },
+  interests: {
+    taekwondo: 'Taekwondo',
+    climbing: 'Escalade',
+    running: 'Course à pied',
+    gym: 'Sport en salle',
+    languages: 'Apprentissage de langues',
+  },
 } satisfies LocalizedCv

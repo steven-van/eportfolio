@@ -1,0 +1,18 @@
+/* -- the cat: it runs along the section titles (.section-head__runner) and sleeps on the footer -- */
+.cat { width: 100%; height: auto; fill: var(--color-accent); filter: var(--glow-accent); }
+.cat__eyes { fill: var(--color-accent-hi); }
+/* no height: the cat stands on the footer's top border, at the end of the last line it drew */
+.scroll-cat { position: relative; height: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out); }
+/* only one cat at a time */
+main:has(.section-head.is-drawing) + .scroll-cat { opacity: 0; }
+.scroll-cat__bed { position: absolute; right: var(--gutter); bottom: 0; width: 3rem; }
+.scroll-cat .cat { transform-origin: 50% 100%; animation: cat-breathe 2.8s ease-in-out infinite alternate; }
+.scroll-cat .cat__eyes { fill: var(--color-paper-3); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.4); }
+.scroll-cat__z { position: absolute; right: 100%; bottom: 60%; font: 500 var(--text-xs) / 1 var(--font-body); color: var(--color-accent); opacity: 0; animation: cat-snore 2.8s linear infinite; }
+.scroll-cat__z + .scroll-cat__z { animation-delay: 1400ms; }
+@keyframes cat-breathe { to { transform: scaleY(0.93); } }
+@keyframes cat-snore {
+  from { opacity: 0; transform: translate(4px, 0); }
+  30% { opacity: 0.8; }
+  to { opacity: 0; transform: translate(-8px, -26px); }
+}

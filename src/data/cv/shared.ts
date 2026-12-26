@@ -1,5 +1,5 @@
 import type { Lang } from '../../i18n/lang'
-import type { EducationId, ExperienceId, SkillGroupId } from './types'
+import type { EducationId, ExperienceId, InterestId, LanguageId, SkillGroupId } from './types'
 
 export const profile = {
   name: 'Steven Van',
@@ -44,4 +44,10 @@ export const education: { id: EducationId; school: string; period: string }[] = 
   { id: 'bac', school: 'Lycée Le Corbusier', period: '2016 – 2019' },
 ]
 
-export const certifications = ['TOEFL-ITP 577/677', 'TOEIC 915/990']
+export const languages: { id: LanguageId; greeting: string; certifications: string[] }[] = [
+  { id: 'french', greeting: 'Bonjour', certifications: [] },
+  { id: 'english', greeting: 'Hello', certifications: ['TOEIC 915/990', 'TOEFL-ITP 577/677'] },
+  { id: 'japanese', greeting: 'こんにちは', certifications: [] },
+]
+
+export const interests: InterestId[] = ['taekwondo', 'climbing', 'running', 'gym', 'languages']

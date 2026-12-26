@@ -1,0 +1,20 @@
+.skip-link { position: fixed; top: var(--space-xs); left: var(--space-xs); z-index: var(--z-tooltip); padding: var(--space-xs) var(--space-md); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 500; text-decoration: none; transform: translateY(calc(-100% - var(--space-md))); }
+.skip-link:focus { transform: none; }
+main:focus { outline: none; }
+
+/* -- controls -- */
+.contact-button__label { display: inline-grid; }
+.contact-button__label > * { grid-area: 1 / 1; }
+.contact-button__label > .is-hidden { visibility: hidden; }
+
+.icon { flex-shrink: 0; width: 1.5rem; height: 1.5rem; }
+
+.stack { display: flex; flex-wrap: wrap; gap: var(--space-xs); list-style: none; margin: 0; padding: 0; }
+.stack li {
+  font: 500 var(--text-sm) var(--font-outlier);
+  padding: var(--space-3xs) var(--space-sm);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  color: var(--color-ink-2);
+}
+.stack li::before { content: "["; color: var(--color-muted); }
+.stack li::after { content: "]"; color: var(--color-muted); }

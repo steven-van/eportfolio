@@ -1,0 +1,136 @@
+/* -- skills folders -- */
+.skills-folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); list-style: none; margin: 0; padding: 0; }
+.folder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%; height: 100%;
+  padding: var(--space-md) var(--space-xs);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  background: var(--color-paper-2);
+  color: var(--color-accent);
+  font: inherit;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+button.folder { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .folder:hover { background: var(--color-paper-3); border-color: var(--color-accent); }
+  button.folder:hover { transform: translateY(-2px); }
+}
+button.folder:active { transform: scale(0.97); }
+.folder__label { text-align: center; font: 500 var(--text-md) var(--font-body); color: var(--color-ink); }
+.folder__count { font-size: var(--text-sm); color: var(--color-muted); }
+
+/* -- skills modal -- */
+/* The dialog covers the screen, tinted, with its card in the middle. `display` and `overlay` are part
+   of the transition so it also fades out; browsers without support close it at once. */
+.skills-modal {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: var(--space-lg); border: 0; color: inherit;
+  align-items: center; justify-content: center;
+  background: color-mix(in oklab, var(--color-paper) 80%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out), display var(--dur-short) allow-discrete, overlay var(--dur-short) allow-discrete;
+}
+.skills-modal[open] { display: flex; opacity: 1; }
+.skills-modal::backdrop { background: none; }
+@media (prefers-reduced-transparency: reduce) { .skills-modal { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.skills-modal__card { width: min(100%, 480px); max-height: min(80vh, 560px); overflow-y: auto; border: var(--rule-hair) solid var(--color-rule-2); border-top: 2px solid var(--color-accent); background: var(--color-paper-2); padding: var(--space-xl); transform: translateY(12px) scale(0.98); transition: transform var(--dur-short) var(--ease-out); }
+.skills-modal[open] .skills-modal__card { transform: none; }
+@starting-style {
+  .skills-modal[open] { opacity: 0; }
+  .skills-modal[open] .skills-modal__card { transform: translateY(12px) scale(0.98); }
+}
+html:has(.skills-modal[open]) { overflow: hidden; }
+.skills-modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); margin-bottom: var(--space-lg); }
+.skills-modal__head h3 { color: var(--color-accent); }
+.skills-modal__close { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: var(--rule-hair) solid var(--color-rule-2); background: transparent; color: var(--color-muted); font: 500 var(--text-sm) var(--font-body); padding: 0 var(--space-sm); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .skills-modal__close:hover { border-color: var(--color-accent); color: var(--color-accent); }
+}
+
+/* -- skills orbit (decorative): one ring per category around a core -- */
+.skills-orbit { display: none; }
+/* The rings are sized so that the nav, the title, the scene and the cards below hold together in the
+   window (--rest is all but the rings), and stop growing at 40rem. --extent (height of the rings on
+   screen) and --rig-up (how far their center sits above the middle, as the perspective brings the near
+   side lower) are shares of the radius. --depth is the distance of the viewer, in radii: closer, the
+   labels at the back become too small to read. The 3rem leave room for the labels that stick out. */
+.skills-orbit__scene {
+  --rig-x: 62deg; --rest: 20rem; --depth: 4;
+  --extent: calc(2 * cos(var(--rig-x)));
+  --rig-up: calc(cos(var(--rig-x)) * sin(var(--rig-x)) / var(--depth));
+  --radius: max(16rem, min(37vw, 40rem, (100svh - var(--rest)) / var(--extent)));
+  /* tall windows: what the rings leave free, up to 8rem, goes above and below them */
+  --spare: clamp(0rem, 100svh - var(--rest) - var(--radius) * var(--extent), 8rem);
+  position: relative; width: 100%; height: calc(var(--radius) * var(--extent) + 3rem + var(--spare));
+  perspective: calc(var(--radius) * var(--depth));
+}
+.skills-orbit__rig {
+  --rig-z: -10deg;
+  /* 0.3rem: the labels in front are larger than those at the back */
+  position: absolute; left: 50%; top: calc(50% - var(--radius) * var(--rig-up) - 0.3rem);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rig-x)) rotateZ(var(--rig-z));
+}
+/* Core globe: undo the rig rotation so it sits upright, then tilt its axis a little. */
+.skills-orbit__core {
+  --globe: calc(var(--radius) * 0.19);
+  position: absolute; width: var(--globe); height: var(--globe); margin: calc(var(--globe) / -2);
+  transform-style: preserve-3d;
+  transform: rotateZ(calc(var(--rig-z) * -1)) rotateX(calc(var(--rig-x) * -1)) rotateZ(18deg) rotateX(-14deg);
+}
+/* Flat shaded disc behind the wireframe gives the globe its volume. */
+.skills-orbit__shade {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--color-accent) 40%, var(--color-paper-3)), var(--color-paper) 72%);
+  box-shadow: 0 0 24px color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+.skills-orbit__globe { position: absolute; inset: 0; transform-style: preserve-3d; animation: skills-globe 24s linear infinite; }
+.skills-orbit__meridian, .skills-orbit__parallel { position: absolute; border: var(--rule-hair) solid color-mix(in oklab, var(--color-accent) 75%, transparent); border-radius: 50%; }
+.skills-orbit__meridian { inset: 0; transform: rotateY(var(--angle)); }
+.skills-orbit__parallel {
+  --size: calc(var(--globe) * cos(var(--lat)));
+  left: 50%; top: 50%; width: var(--size); height: var(--size); margin: calc(var(--size) / -2);
+  transform: translateY(calc(var(--globe) / -2 * sin(var(--lat)))) rotateX(90deg);
+}
+@keyframes skills-globe { to { transform: rotateY(360deg); } }
+.skills-orbit__ring {
+  --r: calc(var(--radius) * var(--scale));
+  position: absolute; transform-style: preserve-3d;
+}
+.skills-orbit__path { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border: var(--rule-hair) dashed var(--color-rule-2); border-radius: 50%; transition: opacity var(--dur-short) var(--ease-out); }
+.skills-orbit__spin { position: absolute; transform-style: preserve-3d; animation: skills-orbit var(--dur) linear infinite; }
+.skills-orbit__slot { position: absolute; transform-style: preserve-3d; transform: rotateZ(var(--a)) translateX(var(--r)); }
+/* It turns around the orbit point, not around the middle of its label, which would swing off the ring. */
+.skills-orbit__chip { position: absolute; transform-style: preserve-3d; transform-origin: 0 0; animation: skills-orbit var(--dur) linear infinite reverse; }
+/* Billboard: cancel every rotation above the label (slot angle, rig), then center it. */
+.skills-orbit__label {
+  display: block; white-space: nowrap;
+  padding: var(--space-3xs) var(--space-xs);
+  font-size: 0.9375rem; color: var(--color-ink-2);
+  background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule-2);
+  /* origin on the orbit point, so the label centers on it once the rotations are undone */
+  transform-origin: 0 0;
+  transform:
+    rotateZ(calc(var(--a) * -1)) rotateZ(calc(var(--rig-z) * -1))
+    rotateX(calc(var(--rig-x) * -1)) translate(-50%, -50%);
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+@keyframes skills-orbit { to { transform: rotateZ(360deg); } }
+.skills-orbit__scene.is-paused :is(.skills-orbit__spin, .skills-orbit__chip, .skills-orbit__globe) { animation-play-state: paused; }
+/* dim the path and labels, not the ring: opacity on a preserve-3d element would flatten it */
+.skills-orbit__rig.has-focus .skills-orbit__ring:not(.is-focus) :is(.skills-orbit__path, .skills-orbit__label) { opacity: 0.2; }
+.skills-orbit__ring.is-focus .skills-orbit__path { border-style: solid; border-color: var(--color-accent); }
+.skills-orbit__ring.is-focus .skills-orbit__label { color: var(--color-ink); border-color: var(--color-accent); }
+@media (min-width: 40rem) {
+  .skills-orbit { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); margin-bottom: var(--space-xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.skills-orbit__spin, .skills-orbit__chip, .skills-orbit__globe) { animation: none; }
+}
+
+/* -- reveal (skills folders) -- */
+.reveal { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
+.reveal:not(.is-in-view) { opacity: 0; transform: translateY(16px); }

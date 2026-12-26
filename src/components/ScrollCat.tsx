@@ -1,6 +1,6 @@
 import { useMotionGate } from '../hooks/useMotionGate'
 import { Cat } from './Cat'
-import { CAT_NARROW_QUERY } from './catBitmap'
+import { CAT_NARROW_QUERY } from '../pixel/catBitmap'
 
 // The cat asleep on the footer's top border, once it has drawn the lines of the section titles
 // (see SectionHead): it is away while one of them is being drawn.
