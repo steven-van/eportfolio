@@ -133,4 +133,4 @@ html:has(.skills-modal[open]) { overflow: hidden; }
 
 /* -- reveal (skills folders) -- */
 .reveal { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
-.js .reveal:not(.is-in-view) { opacity: 0; transform: translateY(16px); }
+.reveal:not(.is-in-view) { opacity: 0; transform: translateY(16px); }
