@@ -33,9 +33,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    const ui = getUi(lang)
-    document.title = ui.metaTitle
-    document.querySelector('meta[name="description"]')?.setAttribute('content', ui.metaDescription)
+    document.querySelector('meta[name="description"]')?.setAttribute('content', getUi(lang).metaDescription)
   }, [lang])
 
   // Only a choice is remembered, not the language found at the first visit.
