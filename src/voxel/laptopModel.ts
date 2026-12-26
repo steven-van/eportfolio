@@ -1,5 +1,5 @@
 import type { ScatterRange, VoxelLayout, VoxelTarget } from '../hooks/useVoxelMorph'
-import type { VoxelFace } from './Voxel'
+import type { VoxelFace } from '../components/Voxel'
 import { layoutVoxelWord } from './voxelFont'
 
 // The laptop in grid units: a 13 x 7 base, and a 13 x 7 lid hinged on the back-top edge of the

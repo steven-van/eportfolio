@@ -5,7 +5,7 @@ import { lineProgress } from '../utils/lineProgress'
 import { REDUCED_MOTION_QUERY } from '../utils/motion'
 import { scrubOnScroll } from '../utils/scrub'
 import { Cat } from './Cat'
-import { CAT_NARROW_QUERY } from './catBitmap'
+import { CAT_NARROW_QUERY } from '../pixel/catBitmap'
 
 // A section title under its line. As the section scrolls in, a cat runs from left to right and draws
 // the line behind it (`--line-t`, see page.css); on narrow screens the line draws itself.
