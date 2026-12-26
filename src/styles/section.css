@@ -4,14 +4,13 @@
 .section { --pin-pad: var(--space-xl); position: relative; padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
 .section:has(.pin-stage--active) { padding-block: calc(var(--section-gap) - var(--pin-pad)); }
 
-/* Tall windows: --air (what the window has to spare, up to 8rem) goes below Skills and between the cards
-   of Profile, the two sections that are not pinned. Each one still shows whole: the orbit takes its own
-   share (see .skills-orbit__scene). */
+/* Tall windows: --air (what the window has to spare, up to 8rem) goes below Skills and above the
+   interests of Profile, the two sections that are not pinned. Each one still shows whole: the orbit
+   takes its own share (see .skills-orbit__scene). */
 @media (min-width: 40rem) {
   :is(#skills, #profile) { --air: clamp(0rem, 100svh - 56rem, 8rem); }
   #skills { padding-bottom: calc(var(--section-gap) + var(--air) / 2); }
-  #profile .profile-grid { row-gap: calc(var(--gap-columns) + var(--air) / 4); }
-  #profile .profile-card { padding-block: calc(var(--card-pad) + var(--air) / 4); }
+  #profile .languages + h3 { margin-top: calc(var(--space-xl) + var(--air) / 2); }
 }
 
 /* -- section heading -- */
@@ -55,5 +54,5 @@
 
 /* On large windows the text of the pinned scenes and of the profile grows: 1vw keeps the 68ch of an
    experience within a half, 1.83svh keeps the scene within the window. */
-.pin-stage--active :is(.exp-stage, .edu-stage), .profile-grid { font-size: max(1rem, min(1vw, 1.83svh)); }
-.pin-stage--active :is(.exp-panel, .edu-list), .profile-grid { --text-sm: 0.875em; }
+.pin-stage--active :is(.exp-stage, .edu-stage), .profile-body { font-size: max(1rem, min(1vw, 1.83svh)); }
+.pin-stage--active :is(.exp-panel, .edu-list), .profile-body { --text-sm: 0.875em; }
