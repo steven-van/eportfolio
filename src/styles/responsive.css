@@ -16,16 +16,18 @@
   .exp-row__body { grid-template-columns: minmax(0, 1fr); }
   .hero { min-height: auto; }
 }
-@media (max-width: 39.9375rem) {
-  .timeline { padding-left: 32px; }
-  .skills-folders, .languages { grid-template-columns: minmax(0, 1fr); }
-  /* three figures, then two, each row over the full width */
+/* three figures, then two, each row over the full width: five columns are too narrow for their labels */
+@media (max-width: 44.9375rem) {
   .interests { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: var(--space-lg); }
   .interests li { grid-column: span 2; }
   .interests li:nth-child(n + 4) { grid-column: span 3; }
+}
+@media (max-width: 39.9375rem) {
+  .timeline { padding-left: 32px; }
+  .skills-folders, .languages { grid-template-columns: minmax(0, 1fr); }
   .profile-body { --voxel: calc(min(20vw, 6rem) / 12); }
   .timeline__spine { left: 2px; }
-  .exp-row { padding: var(--space-lg) var(--space-md); }
+  .exp-row { padding: var(--space-lg) 0; }
   .nav__actions { gap: var(--space-sm); }
   .contact-button { padding-inline: var(--space-sm); }
 }
@@ -49,14 +51,17 @@
   .pin-stage--active .exp-stage { --text-col: min(60%, max(50%, 68ch)); }
 }
 
-/* Portrait tablets have height to spare: the visuals sit above the text (the voxel word keeps its half
-   of the width, see .exp-word). */
-@media (min-width: 40rem) and (max-width: 79.9375rem) and (orientation: portrait) {
-  .pin-stage--active .exp-stage { grid-template-columns: minmax(0, 1fr); }
+/* Portrait tablets, and any narrow window tall enough, have height to spare: the visuals sit above the text,
+   and the text grows with the window. The voxel word goes from half to all of the width, as far as the height
+   allows; the staircase takes what the rest of its scene (--rest) leaves. */
+@media (min-width: 40rem) and (max-width: 79.9375rem) and (orientation: portrait),
+  (min-width: 40rem) and (max-width: 59.9375rem) and (min-height: 50rem) {
+  .pin-stage--active .exp-stage { --word-w: clamp(50cqw, (100svh - 47rem) * 4, 100cqw); grid-template-columns: minmax(0, 1fr); }
+  .pin-stage--active :is(.exp-stage, .edu-stage) { align-content: space-evenly; font-size: max(1rem, min(2.2vw, 1.83svh)); }
   .section { --pin-pad: var(--space-lg); }
   .pin-stage--active .section-head { margin-bottom: 0; }
   .edu-stage { grid-template-columns: minmax(0, 1fr); }
-  .edu-stairs { --stairs-h: 34svh; --slab-w: calc(var(--stairs-h) * 0.26); display: block; }
+  .edu-stairs { --rest: 44rem; --stairs-h: clamp(13rem, 100svh - var(--rest), 34svh); --slab-w: calc(var(--stairs-h) * 0.26); display: block; }
 }
 
 @media (min-width: 60rem) and (orientation: portrait) {
@@ -72,6 +77,7 @@
   .pin-stage--active .section-head__rule { margin-bottom: var(--space-sm); }
   .pin-stage--active .edu-list { gap: var(--space-xs); }
   .pin-stage--active .edu-row { padding-block: var(--space-md); }
+  .edu-stairs { --rest: 36.5rem; }
 }
 @media (min-width: 40rem) and (max-height: 44rem) {
   /* a wider text column, so the points wrap on fewer lines */
