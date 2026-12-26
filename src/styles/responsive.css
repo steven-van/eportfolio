@@ -6,8 +6,7 @@
   .hero { padding-top: var(--space-lg); }
   .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-lg) var(--gap-columns); }
   /* the laptop takes the height the text leaves (20.25rem is the rest: nav, text, spacing and some air), so the
-     whole hero shows without scrolling. Not a size container: each letter typed in the text would then
-     restyle every voxel, and the entrance would freeze. */
+     whole hero shows without scrolling. */
   .hero-laptop { --room: max(240px, 100svh - 20.25rem); --laptop-w: min(40vw, 36rem, var(--room) / 0.88); grid-area: 1 / 1 / 2 / -1; z-index: 0; min-height: 240px; }
   .hero__head { grid-area: 2 / 1; align-self: end; max-width: none; z-index: 1; }
   .hero__head .lead { max-width: 64ch; }
