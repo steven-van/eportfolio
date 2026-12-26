@@ -6,13 +6,18 @@ import { getUi } from './ui'
 const STORAGE_KEY = 'lang'
 
 // Storage throws when the browser blocks site data: the choice is then just not remembered.
-function readStoredLang(): Lang {
+function readStoredLang() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return LANGS.find((lang) => lang === stored) ?? DEFAULT_LANG
+    return LANGS.find((lang) => lang === stored)
   } catch {
-    return DEFAULT_LANG
+    return undefined
   }
+}
+
+// The first language of the browser that the site speaks: 'en-GB' counts as 'en'.
+function readBrowserLang() {
+  return navigator.languages.map((tag) => LANGS.find((lang) => lang === tag.split('-')[0])).find(Boolean)
 }
 
 function storeLang(lang: Lang) {
@@ -24,15 +29,20 @@ function storeLang(lang: Lang) {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(readStoredLang)
+  const [lang, setLang] = useState<Lang>(() => readStoredLang() ?? readBrowserLang() ?? DEFAULT_LANG)
 
   useEffect(() => {
     document.documentElement.lang = lang
     const ui = getUi(lang)
     document.title = ui.metaTitle
     document.querySelector('meta[name="description"]')?.setAttribute('content', ui.metaDescription)
-    storeLang(lang)
   }, [lang])
 
-  return <LanguageContext.Provider value={{ lang, setLang }}>{children}</LanguageContext.Provider>
+  // Only a choice is remembered, not the language found at the first visit.
+  const chooseLang = (next: Lang) => {
+    setLang(next)
+    storeLang(next)
+  }
+
+  return <LanguageContext.Provider value={{ lang, setLang: chooseLang }}>{children}</LanguageContext.Provider>
 }
