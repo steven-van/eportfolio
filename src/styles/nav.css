@@ -1,7 +1,7 @@
 /* -- nav -- */
-/* No fill: the bar stays on top while scrolling with only a blur behind it, so content passing
-   under it stays out of the way. Its controls are outlines, never filled. */
-.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* The bar stays on top while scrolling: a blur and a veil behind it, dark enough for its labels to stay
+   readable over the brightest drawings of the page. Its controls are outlines, never filled. */
+.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: color-mix(in oklab, var(--color-paper) 70%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 @media (prefers-reduced-transparency: reduce) { .nav { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .nav__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); min-height: var(--nav-height); }
 .nav__mark { text-decoration: none; }
