@@ -10,6 +10,7 @@ import { ScrollCat } from './components/ScrollCat'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import { useLanguage } from './i18n/languageState'
 import { useUi } from './hooks/useUi'
+import { easeOutToken } from './utils/motion'
 
 // A language switch swaps every text at once; the page fades back in over it so the swap does
 // not flash. Opacity only, so it also runs when reduced motion is asked for.
@@ -19,7 +20,7 @@ function useLanguageFade(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (shown.current === lang) return
     shown.current = lang
-    ref.current?.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' })
+    ref.current?.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 220, easing: easeOutToken() })
   }, [lang, ref])
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { easingToken, prefersReducedMotion, startAnimationTimer } from '../utils/motion'
+import { easeOutToken, prefersReducedMotion, startAnimationTimer } from '../utils/motion'
 
 const LINE_MS = 280
 const LINE_STAGGER = 60
@@ -24,7 +24,7 @@ export function RevealedLines({ text, start, skip }: { text: string; start: numb
     function reveal(words: HTMLElement[]) {
       const tops = [...new Set(words.map((word) => word.offsetTop))]
       const stagger = Math.min(LINE_STAGGER, STAGGER_TOTAL / Math.max(1, tops.length - 1))
-      const easing = easingToken('--ease-out')
+      const easing = easeOutToken()
       reveals = words.map((word) =>
         word.animate(
           [
