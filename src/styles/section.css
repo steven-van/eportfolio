@@ -41,7 +41,11 @@
 .section-head.is-undrawing .section-head__cat { --facing: 1; }
 
 .pin-stage__inner { display: flex; flex-direction: column; gap: var(--space-lg); }
-.pin-stage--active .pin-stage__inner { position: sticky; top: var(--nav-height); padding-block: var(--pin-pad); }
+/* A pinned scene takes the whole window, and its content sits in the middle of it. One pixel less than the
+   window: a rounded height must not count as too tall (see useScrollStage). */
+.pin-stage--active .pin-stage__inner { position: sticky; top: var(--nav-height); min-height: calc(100svh - var(--nav-height) - 1px); padding-block: var(--pin-pad); }
+.pin-stage--active .timeline { flex: 1; display: grid; }
+.pin-stage--active .edu-stage { flex: 1; align-content: center; }
 
 /* -- timeline -- */
 .timeline { position: relative; padding-left: 48px; }
