@@ -15,7 +15,7 @@ export const fr = {
     },
     easyvista: {
       title: 'Développeur front-end',
-      contract: "Contrat d'apprentissage",
+      contract: 'Contrat d’apprentissage',
       period: 'septembre 2022 – août 2025',
       points: [
         'Migré progressivement les interfaces SaaS ITSM d’AngularJS vers React et TypeScript.',
@@ -36,7 +36,7 @@ export const fr = {
     },
     beyowi: {
       title: 'Développeur web & mobile',
-      contract: "Contrat d'apprentissage",
+      contract: 'Contrat d’apprentissage',
       period: 'octobre 2020 – août 2021',
       points: [
         'Réalisé un site responsive et animé pour une campagne de prévention santé, optimisé après audit de performance.',
@@ -48,7 +48,7 @@ export const fr = {
   },
   education: {
     efrei: {
-      degree: "Diplôme d'ingénieur – Logiciels et systèmes d'information",
+      degree: 'Diplôme d’ingénieur – Logiciels et systèmes d’information',
       tag: 'ING',
     },
     iut: {
