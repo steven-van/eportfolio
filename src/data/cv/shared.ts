@@ -33,9 +33,10 @@ export const experiences: { id: ExperienceId; company: string; stack: string[] }
 
 // An item is written once, unless its name differs between languages.
 export const skills: { id: SkillGroupId; items: (string | Record<Lang, string>)[] }[] = [
-  { id: 'frameworks', items: ['React', 'Svelte', 'Vue', 'Node.js', 'Express', 'Socket.io', 'Flask', 'FastAPI', 'TailwindCSS', 'Bootstrap', 'Cypress'] },
-  { id: 'languages', items: ['HTML/CSS', 'JavaScript', 'TypeScript', 'Python', 'PHP', 'C#', 'Java'] },
-  { id: 'tools', items: ['SQL', 'NoSQL', 'ORM', 'Git', 'Docker', 'UML', 'MVC', 'Scrum', 'Atomic Design', { fr: 'API REST', en: 'REST API' }] },
+  { id: 'frontend', items: ['HTML/CSS', 'SCSS', 'JavaScript', 'TypeScript', 'React', 'Angular', 'Svelte', 'Vue', 'TailwindCSS', 'Bootstrap', 'GSAP'] },
+  { id: 'backend', items: ['Node.js', 'Express', 'Socket.io', 'Python', 'Flask', 'FastAPI', 'PHP', 'C#', 'Java', { fr: 'API REST', en: 'REST API' }] },
+  { id: 'database', items: ['SQL', 'MySQL', 'NoSQL', 'MongoDB', 'ORM'] },
+  { id: 'tools', items: ['Git', 'Docker', 'Cypress', 'CI/CD', 'Scrum', 'UML', 'MVC', 'Atomic Design'] },
 ]
 
 export const education: { id: EducationId; school: string; period: string }[] = [
