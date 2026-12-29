@@ -9,7 +9,7 @@ import { SectionHead } from './SectionHead'
 import { SkillsOrbit } from './SkillsOrbit'
 import { SkillsModal } from './SkillsModal'
 
-// Above 40rem the orbit lists the skills and hovering a folder isolates its ring.
+// Above 40rem the orbit lists the skills and hovering a folder isolates its skills.
 // Below 40rem the orbit is hidden, so each folder opens the skills modal instead.
 const ORBIT_QUERY = '(min-width: 40rem)'
 
@@ -17,11 +17,12 @@ export function Skills() {
   const { skills } = useCv()
   const ui = useUi()
   const skillLabels: Record<SkillGroupId, string> = {
-    frameworks: ui.skillFrameworks,
-    languages: ui.skillLanguages,
+    frontend: ui.skillFrontend,
+    backend: ui.skillBackend,
+    database: ui.skillDatabase,
     tools: ui.skillTools,
   }
-  // Category whose card is hovered: its orbit ring is isolated.
+  // Category whose card is hovered: its skills are isolated in the orbit.
   const [focused, setFocused] = useState<SkillGroupId | null>(null)
   // Category shown in the modal: it stays set while the modal fades out.
   const [shownId, setShownId] = useState<SkillGroupId>(skills[0].id)
@@ -59,7 +60,7 @@ export function Skills() {
   )
 }
 
-// Legend card for one orbit ring on wide screens; button opening the modal on narrow screens.
+// Legend card for one category of the orbit on wide screens; button opening the modal on narrow screens.
 // The orbit itself is hidden from assistive tech, so the skills are also listed in the card.
 function SkillFolder({
   id,

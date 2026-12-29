@@ -38,10 +38,10 @@
 
 /* tablets: narrow rings, seen from higher up so their labels stay apart */
 @media (max-width: 59.9375rem) and (min-height: 50rem) {
-  .skills-orbit__scene { --rig-x: 42deg; --rest: 27rem; }
+  .skills-orbit__scene { --rig-x: 42deg; --rest: 28.5rem; }
 }
 
-/* three narrow cards: the icon goes above the label */
+/* four narrow cards: the icon goes above the label */
 @media (min-width: 40rem) and (max-width: 59.9375rem) {
   .folder { flex-direction: column; }
 }

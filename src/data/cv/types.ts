@@ -1,6 +1,6 @@
 export type ExperienceId = 'loreal' | 'easyvista' | 'waldata' | 'beyowi'
 export type EducationId = 'efrei' | 'iut' | 'bac'
-export type SkillGroupId = 'frameworks' | 'languages' | 'tools'
+export type SkillGroupId = 'frontend' | 'backend' | 'database' | 'tools'
 export type LanguageId = 'french' | 'english' | 'japanese'
 export type InterestId = 'taekwondo' | 'climbing' | 'running' | 'gym' | 'languages'
 

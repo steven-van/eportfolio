@@ -16,9 +16,10 @@ const fr = {
   headingProfile: 'Profil',
   profileLanguages: 'Langues',
   profileInterests: 'Centres d’intérêt',
-  skillFrameworks: 'Frameworks',
-  skillLanguages: 'Langages',
-  skillTools: 'Outils, concepts',
+  skillFrontend: 'Frontend',
+  skillBackend: 'Backend',
+  skillDatabase: 'Bases de données',
+  skillTools: 'Outils et concepts',
   skillsClose: 'Fermer',
 }
 
@@ -40,9 +41,10 @@ const en = {
   headingProfile: 'Profile',
   profileLanguages: 'Languages',
   profileInterests: 'Interests',
-  skillFrameworks: 'Frameworks',
-  skillLanguages: 'Languages',
-  skillTools: 'Tools, concepts',
+  skillFrontend: 'Frontend',
+  skillBackend: 'Backend',
+  skillDatabase: 'Database',
+  skillTools: 'Tools and concepts',
   skillsClose: 'Close',
 } satisfies Ui
 
