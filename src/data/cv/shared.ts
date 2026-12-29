@@ -33,10 +33,10 @@ export const experiences: { id: ExperienceId; company: string; stack: string[] }
 
 // An item is written once, unless its name differs between languages.
 export const skills: { id: SkillGroupId; items: (string | Record<Lang, string>)[] }[] = [
-  { id: 'frontend', items: ['HTML/CSS', 'JavaScript', 'TypeScript', 'React', 'Svelte', 'Vue', 'TailwindCSS', 'Bootstrap'] },
+  { id: 'frontend', items: ['HTML/CSS', 'SCSS', 'JavaScript', 'TypeScript', 'React', 'Angular', 'Svelte', 'Vue', 'TailwindCSS', 'Bootstrap', 'GSAP'] },
   { id: 'backend', items: ['Node.js', 'Express', 'Socket.io', 'Python', 'Flask', 'FastAPI', 'PHP', 'C#', 'Java', { fr: 'API REST', en: 'REST API' }] },
-  { id: 'database', items: ['SQL', 'NoSQL', 'ORM'] },
-  { id: 'tools', items: ['Git', 'Docker', 'Cypress', 'Scrum', 'UML', 'MVC', 'Atomic Design'] },
+  { id: 'database', items: ['SQL', 'MySQL', 'NoSQL', 'MongoDB', 'ORM'] },
+  { id: 'tools', items: ['Git', 'Docker', 'Cypress', 'CI/CD', 'Scrum', 'UML', 'MVC', 'Atomic Design'] },
 ]
 
 export const education: { id: EducationId; school: string; period: string }[] = [
